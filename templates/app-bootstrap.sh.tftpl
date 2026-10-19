@@ -4,18 +4,15 @@ set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
 # The group checks EC2 health only, so a server whose bootstrap fails would
-# otherwise sit in the group forever. Report it unhealthy and let the group
-# replace it.
-report_failure() {
-  local token id
-  token="$(curl -sS -X PUT http://169.254.169.254/latest/api/token \
-    -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')"
-  id="$(curl -sS -H "X-aws-ec2-metadata-token: $token" \
-    http://169.254.169.254/latest/meta-data/instance-id)"
-  aws autoscaling set-instance-health --region "${region}" \
-    --instance-id "$id" --health-status Unhealthy --no-should-respect-grace-period || true
+# otherwise sit in the group forever. A stopped instance fails the EC2 status
+# check and the group replaces it. Nothing here depends on the network or on
+# any tool this script has yet to install. The delay leaves time to read
+# /var/log/cloud-init-output.log on the failed server.
+on_error() {
+  echo "notes-bootstrap failed at line $1; shutting down in 10 minutes" >&2
+  shutdown -h +10 "notes-bootstrap failed"
 }
-trap report_failure ERR
+trap 'on_error $LINENO' ERR
 
 retry() {
   local attempts=$1
