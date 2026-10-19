@@ -30,8 +30,14 @@ resource "aws_instance" "web" {
 
   tags = { Name = "${var.project}-web" }
 
-  # First boot installs packages, so the route to the internet must exist.
-  depends_on = [aws_route.public_internet, aws_route_table_association.public]
+  # Package installs on first boot need the internet route and the egress
+  # rules, which are separate resources from the security group itself.
+  depends_on = [
+    aws_route.public_internet,
+    aws_route_table_association.public,
+    aws_vpc_security_group_egress_rule.web_http_out,
+    aws_vpc_security_group_egress_rule.web_https_out,
+  ]
 }
 
 # A stable public address that survives the instance being replaced.

@@ -17,5 +17,12 @@ resource "aws_instance" "bastion" {
 
   tags = { Name = "${var.project}-bastion" }
 
-  depends_on = [aws_route.public_internet, aws_route_table_association.public]
+  # Package installs on first boot need the internet route and the egress
+  # rules, which are separate resources from the security group itself.
+  depends_on = [
+    aws_route.public_internet,
+    aws_route_table_association.public,
+    aws_vpc_security_group_egress_rule.bastion_http_out,
+    aws_vpc_security_group_egress_rule.bastion_https_out,
+  ]
 }

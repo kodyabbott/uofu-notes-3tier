@@ -43,8 +43,15 @@ resource "aws_instance" "db" {
 
   tags = { Name = "${var.project}-db" }
 
-  # First boot installs packages, so the NAT route must exist.
-  depends_on = [aws_route.private_internet, aws_route_table_association.data]
+  # First boot installs packages and reads SSM, so the NAT route, the egress
+  # rules and the role policy must all exist; none is implied by references.
+  depends_on = [
+    aws_route.private_internet,
+    aws_route_table_association.data,
+    aws_vpc_security_group_egress_rule.db_http_out,
+    aws_vpc_security_group_egress_rule.db_https_out,
+    aws_iam_role_policy.db_read_db_password,
+  ]
 }
 
 resource "aws_volume_attachment" "db_data" {

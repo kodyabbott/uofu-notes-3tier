@@ -149,8 +149,15 @@ resource "aws_autoscaling_group" "app" {
     ignore_changes = [desired_capacity]
   }
 
-  # First boot installs packages, so the NAT route must exist.
-  depends_on = [aws_route.private_internet, aws_route_table_association.app]
+  # First boot installs packages and reads SSM, so the NAT route, the egress
+  # rules and the role policy must all exist; none is implied by references.
+  depends_on = [
+    aws_route.private_internet,
+    aws_route_table_association.app,
+    aws_vpc_security_group_egress_rule.app_http_out,
+    aws_vpc_security_group_egress_rule.app_https_out,
+    aws_iam_role_policy.app_read_db_password,
+  ]
 }
 
 resource "aws_autoscaling_policy" "app_cpu" {
