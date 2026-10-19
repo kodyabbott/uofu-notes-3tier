@@ -1,3 +1,11 @@
+locals {
+  web_user_data = templatefile("${path.module}/templates/web.yaml.tftpl", {
+    nginx_conf_b64 = base64encode(templatefile("${path.module}/templates/nginx-notes.conf.tftpl", {
+      alb_dns_name = aws_lb.app.dns_name
+    }))
+  })
+}
+
 resource "aws_instance" "web" {
   ami                    = local.ami_id
   instance_type          = var.instance_type
@@ -8,6 +16,8 @@ resource "aws_instance" "web" {
   # Auto-assigned IP gives cloud-init a route out before the EIP attaches.
   associate_public_ip_address = true
 
+  user_data                   = local.web_user_data
+  user_data_replace_on_change = true
 
   metadata_options {
     http_tokens = "required"

@@ -1,0 +1,13 @@
+server {
+    listen 80 default_server;
+
+    # Resolve the load balancer name per request; its addresses change over time.
+    resolver 169.254.169.253 valid=10s ipv6=off;
+    set $app_upstream "http://${alb_dns_name}";
+
+    location / {
+        proxy_pass $app_upstream;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+}
