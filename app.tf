@@ -126,8 +126,10 @@ resource "aws_autoscaling_group" "app" {
   health_check_grace_period = 300
 
   launch_template {
-    id      = aws_launch_template.app.id
-    version = "$Latest"
+    id = aws_launch_template.app.id
+    # A concrete version, not "$Latest", so a template change alters this
+    # resource and starts the instance refresh below.
+    version = aws_launch_template.app.latest_version
   }
 
   instance_refresh {
