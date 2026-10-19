@@ -194,21 +194,50 @@ resource "aws_vpc_security_group_egress_rule" "app_http_out" {
   cidr_ipv4         = "0.0.0.0/0"
 }
 
+########################################
+# Database (MariaDB)
+########################################
 
-resource "aws_security_group" "db_sg" {
-  name   = "db_sg"
-  vpc_id = aws_vpc.main.id
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_security_group" "db" {
+  name        = "${var.project}-db"
+  description = "MariaDB server"
+  vpc_id      = aws_vpc.main.id
 
-  ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  tags = { Name = "${var.project}-db" }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db_mysql_from_app" {
+  security_group_id            = aws_security_group.db.id
+  description                  = "Only app servers may query the database"
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+  referenced_security_group_id = aws_security_group.app.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db_ssh_from_bastion" {
+  security_group_id            = aws_security_group.db.id
+  description                  = "Admin SSH via the bastion"
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+  referenced_security_group_id = aws_security_group.bastion.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "db_https_out" {
+  security_group_id = aws_security_group.db.id
+  description       = "Package updates and SSM Parameter Store"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
+resource "aws_vpc_security_group_egress_rule" "db_http_out" {
+  security_group_id = aws_security_group.db.id
+  description       = "Ubuntu apt mirrors are served over HTTP"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
 }
