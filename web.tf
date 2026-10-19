@@ -3,6 +3,7 @@ locals {
     nginx_conf_b64 = base64encode(templatefile("${path.module}/templates/nginx-notes.conf.tftpl", {
       alb_dns_name = aws_lb.app.dns_name
     }))
+    bootstrap_b64 = base64encode(file("${path.module}/templates/web-bootstrap.sh.tftpl"))
   })
 }
 

@@ -3,10 +3,24 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
+retry() {
+  local attempts=$1
+  shift
+  for _ in $(seq "$attempts"); do
+    "$@" && return 0
+    sleep 10
+  done
+  return 1
+}
+
+# The NAT route can still be settling when the instance boots.
+retry 30 apt-get -o DPkg::Lock::Timeout=300 update
+apt-get -o DPkg::Lock::Timeout=300 install -y apache2 libapache2-mod-php php-mysql
 command -v aws >/dev/null || apt-get -o DPkg::Lock::Timeout=300 install -y awscli \
   || snap install aws-cli --classic
 
-PASSWORD="$(aws ssm get-parameter \
+# The instance role policy can lag the instance by a few seconds.
+PASSWORD="$(retry 12 aws ssm get-parameter \
   --region "${region}" \
   --name "${db_password_parameter}" \
   --with-decryption \

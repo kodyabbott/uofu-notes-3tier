@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Configures the web server at first boot. Runs from cloud-init as root.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+retry() {
+  local attempts=$1
+  shift
+  for _ in $(seq "$attempts"); do
+    "$@" && return 0
+    sleep 10
+  done
+  return 1
+}
+
+# The route to the internet can still be settling when the instance boots.
+retry 30 apt-get -o DPkg::Lock::Timeout=300 update
+apt-get -o DPkg::Lock::Timeout=300 install -y nginx
+
+# The stock site also claims default_server; remove it before ours goes live.
+rm -f /etc/nginx/sites-enabled/default
+install -m 0644 /etc/nginx/notes.conf.staged /etc/nginx/conf.d/notes.conf
+rm -f /etc/nginx/notes.conf.staged
+nginx -t
+systemctl enable --now nginx
+systemctl reload nginx

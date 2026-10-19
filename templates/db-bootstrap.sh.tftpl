@@ -3,6 +3,16 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
+retry() {
+  local attempts=$1
+  shift
+  for _ in $(seq "$attempts"); do
+    "$@" && return 0
+    sleep 10
+  done
+  return 1
+}
+
 DEVICE="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${volume_id_nodash}"
 DATADIR=/var/lib/mysql
 
@@ -25,6 +35,8 @@ UUID="$(blkid -o value -s UUID "$DEVICE")"
 grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $DATADIR ext4 defaults,nofail 0 2" >> /etc/fstab
 mount "$DATADIR"
 
+# The NAT route can still be settling when the instance boots.
+retry 30 apt-get -o DPkg::Lock::Timeout=300 update
 apt-get -o DPkg::Lock::Timeout=300 install -y mariadb-server
 command -v aws >/dev/null || apt-get -o DPkg::Lock::Timeout=300 install -y awscli \
   || snap install aws-cli --classic
@@ -36,7 +48,8 @@ printf '[mysqld]\nbind-address=0.0.0.0\n' > /etc/mysql/mariadb.conf.d/99-bind.cn
 systemctl enable mariadb
 systemctl restart mariadb
 
-PASSWORD="$(aws ssm get-parameter \
+# The instance role policy can lag the instance by a few seconds.
+PASSWORD="$(retry 12 aws ssm get-parameter \
   --region "${region}" \
   --name "${db_password_parameter}" \
   --with-decryption \

@@ -1,19 +1,13 @@
 #cloud-config
-package_update: true
-packages:
-  - nginx
-
 write_files:
   - path: /etc/nginx/notes.conf.staged
     encoding: b64
     content: ${nginx_conf_b64}
     permissions: "0644"
+  - path: /usr/local/sbin/notes-bootstrap
+    encoding: b64
+    content: ${bootstrap_b64}
+    permissions: "0755"
 
 runcmd:
-  # The stock site also claims default_server; remove it before our config goes live.
-  - rm -f /etc/nginx/sites-enabled/default
-  - install -m 0644 /etc/nginx/notes.conf.staged /etc/nginx/conf.d/notes.conf
-  - rm -f /etc/nginx/notes.conf.staged
-  - nginx -t
-  - systemctl enable --now nginx
-  - systemctl reload nginx
+  - /usr/local/sbin/notes-bootstrap
