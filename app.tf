@@ -148,6 +148,9 @@ resource "aws_autoscaling_group" "app" {
     # The scaling policy owns the live size.
     ignore_changes = [desired_capacity]
   }
+
+  # First boot installs packages, so the NAT route must exist.
+  depends_on = [aws_route.private_internet, aws_route_table_association.app]
 }
 
 resource "aws_autoscaling_policy" "app_cpu" {

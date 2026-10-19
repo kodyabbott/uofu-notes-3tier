@@ -29,6 +29,9 @@ resource "aws_instance" "web" {
   }
 
   tags = { Name = "${var.project}-web" }
+
+  # First boot installs packages, so the route to the internet must exist.
+  depends_on = [aws_route.public_internet, aws_route_table_association.public]
 }
 
 # A stable public address that survives the instance being replaced.

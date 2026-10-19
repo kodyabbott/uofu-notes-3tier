@@ -42,6 +42,9 @@ resource "aws_instance" "db" {
   }
 
   tags = { Name = "${var.project}-db" }
+
+  # First boot installs packages, so the NAT route must exist.
+  depends_on = [aws_route.private_internet, aws_route_table_association.data]
 }
 
 resource "aws_volume_attachment" "db_data" {
