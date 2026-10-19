@@ -1,13 +1,7 @@
-resource "tls_private_key" "kp" {
-  algorithm = "RSA"
-}
+# Only the public half of the key is known to Terraform.
+resource "aws_key_pair" "admin" {
+  key_name   = "${var.project}-admin"
+  public_key = file(pathexpand(var.ssh_public_key_path))
 
-resource "local_file" "kp_private" {
-  content  = tls_private_key.kp.private_key_pem
-  filename = "./kp.pem"
-}
-
-resource "aws_key_pair" "kp_public" {
-  key_name   = "kp.pem"
-  public_key = tls_private_key.kp.public_key_openssh
+  tags = { Name = "${var.project}-admin" }
 }
