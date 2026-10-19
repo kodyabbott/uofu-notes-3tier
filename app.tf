@@ -1,3 +1,20 @@
+locals {
+  # The application files are shipped unchanged from app/ inside user data.
+  app_files = {
+    for name in fileset("${path.module}/app", "*.php") :
+    name => filebase64("${path.module}/app/${name}")
+  }
+
+  app_user_data = templatefile("${path.module}/templates/app.yaml.tftpl", {
+    app_files = local.app_files
+    bootstrap_b64 = base64encode(templatefile("${path.module}/templates/app-bootstrap.sh.tftpl", {
+      region                = var.region
+      db_password_parameter = aws_ssm_parameter.db_password.name
+      db_host               = local.db_private_ip
+    }))
+  })
+}
+
 ########################################
 # Internal load balancer
 ########################################
@@ -41,6 +58,55 @@ resource "aws_lb_listener" "app" {
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.app.arn
+  }
+
+  tags = { Name = "${var.project}-app" }
+}
+
+########################################
+# Auto Scaling group
+########################################
+
+resource "aws_launch_template" "app" {
+  name_prefix            = "${var.project}-app-"
+  image_id               = local.ami_id
+  instance_type          = var.instance_type
+  key_name               = aws_key_pair.admin.key_name
+  vpc_security_group_ids = [aws_security_group.app.id]
+  user_data              = base64encode(local.app_user_data)
+  update_default_version = true
+
+  iam_instance_profile {
+    name = aws_iam_instance_profile.app.name
+  }
+
+  # One-minute CPU metrics so the scaling alarm reacts quickly.
+  monitoring {
+    enabled = true
+  }
+
+  metadata_options {
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1
+  }
+
+  block_device_mappings {
+    device_name = "/dev/sda1"
+
+    ebs {
+      volume_type = "gp3"
+      encrypted   = true
+    }
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+    tags          = merge(local.common_tags, { Name = "${var.project}-app" })
+  }
+
+  tag_specifications {
+    resource_type = "volume"
+    tags          = merge(local.common_tags, { Name = "${var.project}-app" })
   }
 
   tags = { Name = "${var.project}-app" }
