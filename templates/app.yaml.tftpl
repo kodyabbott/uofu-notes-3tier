@@ -1,0 +1,21 @@
+#cloud-config
+package_update: true
+packages:
+  - apache2
+  - libapache2-mod-php
+  - php-mysql
+
+write_files:
+%{ for name, content in app_files ~}
+  - path: /var/www/html/${name}
+    encoding: b64
+    content: ${content}
+    permissions: "0644"
+%{ endfor ~}
+  - path: /usr/local/sbin/notes-bootstrap
+    encoding: b64
+    content: ${bootstrap_b64}
+    permissions: "0755"
+
+runcmd:
+  - /usr/local/sbin/notes-bootstrap

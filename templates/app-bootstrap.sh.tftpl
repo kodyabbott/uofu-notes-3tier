@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Configures an app server at first boot. Runs from cloud-init as root.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+command -v aws >/dev/null || apt-get -o DPkg::Lock::Timeout=300 install -y awscli \
+  || snap install aws-cli --classic
+
+PASSWORD="$(aws ssm get-parameter \
+  --region "${region}" \
+  --name "${db_password_parameter}" \
+  --with-decryption \
+  --query Parameter.Value \
+  --output text)"
+
+install -d -m 0750 -o root -g www-data /etc/notes
+umask 027
+cat > /etc/notes/config.ini <<CFG
+[db]
+host=${db_host}
+name=notes
+user=notes_app
+password=$${PASSWORD}
+CFG
+chown root:www-data /etc/notes/config.ini
+chmod 640 /etc/notes/config.ini
+
+# The stock page would be served instead of index.php.
+rm -f /var/www/html/index.html
+
+systemctl enable --now apache2
+systemctl reload apache2
