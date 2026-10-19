@@ -45,6 +45,15 @@ chown -R mysql:mysql "$DATADIR"
 
 # Listen on the private interface; the security group limits who can connect.
 printf '[mysqld]\nbind-address=0.0.0.0\n' > /etc/mysql/mariadb.conf.d/99-bind.cnf
+
+# Fail closed: if the data volume is not mounted, MariaDB must not start on
+# the empty directory underneath (the fstab entry is nofail so SSH still works).
+install -d /etc/systemd/system/mariadb.service.d
+cat > /etc/systemd/system/mariadb.service.d/datadir.conf <<UNIT
+[Unit]
+RequiresMountsFor=$DATADIR
+UNIT
+systemctl daemon-reload
 systemctl enable mariadb
 systemctl restart mariadb
 
