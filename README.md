@@ -80,3 +80,21 @@ The deadline and how to submit are in the email that came with this assignment. 
 ### Write `NOTES.md` and the diagram yourself
 
 `NOTES.md` and the architecture diagram must be your own work, **without AI assistance**. Plain writing is fine, and we care about your reasoning, not polish. We want to understand what you built and why, in your own words, including anything an AI assistant produced for you elsewhere in the repository.
+
+## Deploying
+
+Prerequisites: Terraform 1.11 or newer, AWS credentials for an admin role in the target account, and an SSH key pair on your machine.
+
+```bash
+cp terraform.tfvars.example terraform.tfvars   # set your public key path and your IP as a /32
+terraform init
+terraform apply
+```
+
+`terraform output` prints the application URL, the bastion address, and an SSH command for the database server. App servers are listed under the Auto Scaling group named in the `app_autoscaling_group` output.
+
+Each server configures itself from cloud-init on first boot (see `templates/`). The database password is created once as an SSM SecureString parameter and read by the app and database servers through their instance roles. It is never written to state or to the repository.
+
+```bash
+terraform destroy
+```
