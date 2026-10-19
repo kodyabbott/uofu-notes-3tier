@@ -1,7 +1,36 @@
 resource "aws_instance" "web" {
-  ami                    = "<insert-ubuntu-26-ami-id-here>"
-  instance_type          = "t3.micro"
+  ami                    = local.ami_id
+  instance_type          = var.instance_type
   key_name               = aws_key_pair.admin.key_name
-  vpc_security_group_ids = [aws_security_group.web.id]
   subnet_id              = aws_subnet.public.id
+  vpc_security_group_ids = [aws_security_group.web.id]
+
+  # Auto-assigned IP gives cloud-init a route out before the EIP attaches.
+  associate_public_ip_address = true
+
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  root_block_device {
+    volume_type = "gp3"
+    encrypted   = true
+  }
+
+  tags = { Name = "${var.project}-web" }
+}
+
+# A stable public address that survives the instance being replaced.
+resource "aws_eip" "web" {
+  domain = "vpc"
+
+  tags = { Name = "${var.project}-web" }
+
+  depends_on = [aws_internet_gateway.main]
+}
+
+resource "aws_eip_association" "web" {
+  instance_id   = aws_instance.web.id
+  allocation_id = aws_eip.web.id
 }
