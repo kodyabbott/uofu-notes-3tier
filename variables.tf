@@ -39,6 +39,12 @@ variable "data_subnet_cidr" {
   default     = "10.0.20.0/24"
 }
 
+variable "ami_id" {
+  description = "Ubuntu 26.04 AMI to use. Leave null to look up Canonical's current image; set it to pin a known image so routine applies do not replace servers."
+  type        = string
+  default     = null
+}
+
 variable "instance_type" {
   description = "Instance type for every server."
   type        = string
