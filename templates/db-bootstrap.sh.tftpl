@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Configures the database server at first boot. Runs from cloud-init as root.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+DEVICE="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${volume_id_nodash}"
+DATADIR=/var/lib/mysql
+
+# The data volume is attached after the instance starts; wait for it.
+for _ in $(seq 60); do
+  [ -e "$DEVICE" ] && break
+  sleep 5
+done
+[ -e "$DEVICE" ] || { echo "data volume never appeared at $DEVICE" >&2; exit 1; }
+
+# Format only a brand new volume. An existing filesystem holds the notes.
+if ! blkid -o value -s TYPE "$DEVICE" >/dev/null 2>&1; then
+  mkfs.ext4 -q "$DEVICE"
+fi
+
+# Mount before installing MariaDB: the package only initialises an empty data
+# directory, so a volume carried over from a previous server keeps its data.
+install -d "$DATADIR"
+UUID="$(blkid -o value -s UUID "$DEVICE")"
+grep -q "$UUID" /etc/fstab || echo "UUID=$UUID $DATADIR ext4 defaults,nofail 0 2" >> /etc/fstab
+mount "$DATADIR"
+
+apt-get -o DPkg::Lock::Timeout=300 install -y mariadb-server
+command -v aws >/dev/null || apt-get -o DPkg::Lock::Timeout=300 install -y awscli \
+  || snap install aws-cli --classic
+
+chown -R mysql:mysql "$DATADIR"
+
+# Listen on the private interface; the security group limits who can connect.
+printf '[mysqld]\nbind-address=0.0.0.0\n' > /etc/mysql/mariadb.conf.d/99-bind.cnf
+systemctl enable mariadb
+systemctl restart mariadb
+
+PASSWORD="$(aws ssm get-parameter \
+  --region "${region}" \
+  --name "${db_password_parameter}" \
+  --with-decryption \
+  --query Parameter.Value \
+  --output text)"
+
+# ALTER keeps an existing user in step with the parameter after a rotation.
+mysql <<SQL
+CREATE DATABASE IF NOT EXISTS notes;
+CREATE USER IF NOT EXISTS 'notes_app'@'%' IDENTIFIED BY '$${PASSWORD}';
+ALTER USER 'notes_app'@'%' IDENTIFIED BY '$${PASSWORD}';
+GRANT SELECT, INSERT ON notes.* TO 'notes_app'@'%';
+FLUSH PRIVILEGES;
+SQL
+
+mysql notes < /usr/local/share/notes/schema.sql

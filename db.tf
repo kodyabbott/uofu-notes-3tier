@@ -1,3 +1,14 @@
+locals {
+  db_user_data = templatefile("${path.module}/templates/db.yaml.tftpl", {
+    schema_b64 = filebase64("${path.module}/app/db/schema.sql")
+    bootstrap_b64 = base64encode(templatefile("${path.module}/templates/db-bootstrap.sh.tftpl", {
+      region                = var.region
+      db_password_parameter = aws_ssm_parameter.db_password.name
+      volume_id_nodash      = replace(aws_ebs_volume.db_data.id, "-", "")
+    }))
+  })
+}
+
 # The notes live on this volume, not on the instance, so the server can be
 # replaced without losing them.
 resource "aws_ebs_volume" "db_data" {
@@ -18,6 +29,8 @@ resource "aws_instance" "db" {
   vpc_security_group_ids = [aws_security_group.db.id]
   iam_instance_profile   = aws_iam_instance_profile.db.name
 
+  user_data                   = local.db_user_data
+  user_data_replace_on_change = true
 
   metadata_options {
     http_tokens = "required"
