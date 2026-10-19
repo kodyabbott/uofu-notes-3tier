@@ -37,8 +37,8 @@ mount "$DATADIR"
 
 # The NAT route can still be settling when the instance boots.
 retry 30 apt-get -o DPkg::Lock::Timeout=300 update
-apt-get -o DPkg::Lock::Timeout=300 install -y mariadb-server
-command -v aws >/dev/null || apt-get -o DPkg::Lock::Timeout=300 install -y awscli \
+retry 5 apt-get -o DPkg::Lock::Timeout=300 install -y mariadb-server
+command -v aws >/dev/null || retry 5 apt-get -o DPkg::Lock::Timeout=300 install -y awscli \
   || snap install aws-cli --classic
 
 chown -R mysql:mysql "$DATADIR"

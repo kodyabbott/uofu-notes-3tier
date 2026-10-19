@@ -15,7 +15,7 @@ retry() {
 
 # The route to the internet can still be settling when the instance boots.
 retry 30 apt-get -o DPkg::Lock::Timeout=300 update
-apt-get -o DPkg::Lock::Timeout=300 install -y nginx
+retry 5 apt-get -o DPkg::Lock::Timeout=300 install -y nginx
 
 # The stock site also claims default_server; remove it before ours goes live.
 rm -f /etc/nginx/sites-enabled/default
