@@ -150,3 +150,16 @@ resource "aws_autoscaling_group" "app" {
   }
 }
 
+resource "aws_autoscaling_policy" "app_cpu" {
+  name                      = "${var.project}-app-cpu"
+  autoscaling_group_name    = aws_autoscaling_group.app.name
+  policy_type               = "TargetTrackingScaling"
+  estimated_instance_warmup = 120
+
+  target_tracking_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ASGAverageCPUUtilization"
+    }
+    target_value = var.app_cpu_target
+  }
+}
