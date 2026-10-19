@@ -1,3 +1,5 @@
+data "aws_caller_identity" "current" {}
+
 data "aws_availability_zones" "available" {
   state = "available"
 }
@@ -19,6 +21,9 @@ locals {
     a = { cidr = var.app_subnet_cidrs[0], az = local.az_a }
     b = { cidr = var.app_subnet_cidrs[1], az = local.az_b }
   }
+
+  # Named here so the IAM policy can reference the group without a cycle.
+  app_asg_name = "${var.project}-app"
 
   # Fixed address so app servers keep working when the DB instance is replaced.
   db_private_ip = cidrhost(var.data_subnet_cidr, 10)

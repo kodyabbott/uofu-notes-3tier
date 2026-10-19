@@ -21,15 +21,26 @@ data "aws_iam_policy_document" "read_db_password" {
   }
 }
 
+# App servers may also report their own bootstrap failure to the group.
+data "aws_iam_policy_document" "app" {
+  source_policy_documents = [data.aws_iam_policy_document.read_db_password.json]
+
+  statement {
+    sid       = "ReportOwnHealth"
+    actions   = ["autoscaling:SetInstanceHealth"]
+    resources = ["arn:aws:autoscaling:${var.region}:${data.aws_caller_identity.current.account_id}:autoScalingGroup:*:autoScalingGroupName/${local.app_asg_name}"]
+  }
+}
+
 resource "aws_iam_role" "app" {
   name               = "${var.project}-app"
   assume_role_policy = data.aws_iam_policy_document.ec2_assume.json
 }
 
-resource "aws_iam_role_policy" "app_read_db_password" {
-  name   = "read-db-password"
+resource "aws_iam_role_policy" "app" {
+  name   = "app-instance"
   role   = aws_iam_role.app.id
-  policy = data.aws_iam_policy_document.read_db_password.json
+  policy = data.aws_iam_policy_document.app.json
 }
 
 resource "aws_iam_instance_profile" "app" {

@@ -1,7 +1,21 @@
 #!/usr/bin/env bash
 # Configures an app server at first boot. Runs from cloud-init as root.
-set -euo pipefail
+set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive
+
+# The group checks EC2 health only, so a server whose bootstrap fails would
+# otherwise sit in the group forever. Report it unhealthy and let the group
+# replace it.
+report_failure() {
+  local token id
+  token="$(curl -sS -X PUT http://169.254.169.254/latest/api/token \
+    -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')"
+  id="$(curl -sS -H "X-aws-ec2-metadata-token: $token" \
+    http://169.254.169.254/latest/meta-data/instance-id)"
+  aws autoscaling set-instance-health --region "${region}" \
+    --instance-id "$id" --health-status Unhealthy --no-should-respect-grace-period || true
+}
+trap report_failure ERR
 
 retry() {
   local attempts=$1

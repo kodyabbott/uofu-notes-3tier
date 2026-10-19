@@ -113,7 +113,7 @@ resource "aws_launch_template" "app" {
 }
 
 resource "aws_autoscaling_group" "app" {
-  name                = "${var.project}-app"
+  name                = local.app_asg_name
   min_size            = var.app_min_size
   max_size            = var.app_max_size
   desired_capacity    = var.app_min_size
@@ -158,7 +158,7 @@ resource "aws_autoscaling_group" "app" {
     aws_route_table_association.app,
     aws_vpc_security_group_egress_rule.app_http_out,
     aws_vpc_security_group_egress_rule.app_https_out,
-    aws_iam_role_policy.app_read_db_password,
+    aws_iam_role_policy.app,
   ]
 }
 
