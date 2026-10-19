@@ -14,17 +14,17 @@ resource "aws_subnet" "public" {
   tags = { Name = "${var.project}-public-${local.az_a}", Tier = "web" }
 }
 
-resource "aws_subnet" "app_subnet_a" {
+resource "aws_subnet" "app" {
+  for_each = local.app_subnets
+
   vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.10.0/24"
-  availability_zone = "us-east-1a"
+  cidr_block        = each.value.cidr
+  availability_zone = each.value.az
+
+  tags = { Name = "${var.project}-app-${each.value.az}", Tier = "app" }
 }
 
-resource "aws_subnet" "app_subnet_b" {
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.11.0/24"
-  availability_zone = "us-east-1a"
-}
+
 
 resource "aws_subnet" "data_subnet" {
   vpc_id            = aws_vpc.main.id
@@ -42,7 +42,7 @@ resource "aws_eip" "eip" {
 
 resource "aws_nat_gateway" "ngw" {
   allocation_id = aws_eip.eip.id
-  subnet_id     = aws_subnet.app_subnet_a.id
+  subnet_id     = aws_subnet.app["a"].id
 }
 
 resource "aws_route_table" "private_rt" {
@@ -67,6 +67,6 @@ resource "aws_route_table_association" "public_rta" {
 }
 
 resource "aws_route_table_association" "private_rta_a" {
-  subnet_id      = aws_subnet.app_subnet_a.id
+  subnet_id      = aws_subnet.app["a"].id
   route_table_id = aws_route_table.private_rt.id
 }
