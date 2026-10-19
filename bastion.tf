@@ -1,9 +1,21 @@
 resource "aws_instance" "bastion" {
-  ami                         = "<insert-ubuntu-26-ami-id-here>"
-  instance_type               = "t3.micro"
+  ami                         = local.ami_id
+  instance_type               = var.instance_type
   key_name                    = aws_key_pair.admin.key_name
-  security_groups             = [aws_security_group.bastion.id]
   subnet_id                   = aws_subnet.public.id
+  vpc_security_group_ids      = [aws_security_group.bastion.id]
   associate_public_ip_address = true
 
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  root_block_device {
+    volume_type = "gp3"
+    encrypted   = true
+  }
+
+  tags = { Name = "${var.project}-bastion" }
+
+  depends_on = [aws_route.public_internet, aws_route_table_association.public]
 }
