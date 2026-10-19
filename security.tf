@@ -1,20 +1,55 @@
-resource "aws_security_group" "bastion_sg" {
-  name   = "bastion_sg"
-  vpc_id = aws_vpc.main.id
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+# Each security group is empty by default; every rule below is explicit and
+# carries a description that says why it exists. Egress is limited to what
+# the tier needs: package installs and AWS API calls go out over 80/443.
 
-  ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+########################################
+# Bastion
+########################################
+
+resource "aws_security_group" "bastion" {
+  name        = "${var.project}-bastion"
+  description = "Admin SSH entry point"
+  vpc_id      = aws_vpc.main.id
+
+  tags = { Name = "${var.project}-bastion" }
 }
+
+resource "aws_vpc_security_group_ingress_rule" "bastion_ssh_from_admin" {
+  security_group_id = aws_security_group.bastion.id
+  description       = "SSH from the administrator's address only"
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
+  cidr_ipv4         = var.admin_cidr
+}
+
+resource "aws_vpc_security_group_egress_rule" "bastion_ssh_to_vpc" {
+  security_group_id = aws_security_group.bastion.id
+  description       = "SSH hops to servers inside the VPC"
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
+  cidr_ipv4         = aws_vpc.main.cidr_block
+}
+
+resource "aws_vpc_security_group_egress_rule" "bastion_https_out" {
+  security_group_id = aws_security_group.bastion.id
+  description       = "Package updates"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
+resource "aws_vpc_security_group_egress_rule" "bastion_http_out" {
+  security_group_id = aws_security_group.bastion.id
+  description       = "Ubuntu apt mirrors are served over HTTP"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
 
 resource "aws_security_group" "web_sg" {
   name   = "web_sg"
