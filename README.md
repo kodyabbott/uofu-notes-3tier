@@ -91,6 +91,8 @@ terraform init
 terraform apply
 ```
 
+By default the newest Canonical Ubuntu 26.04 image is used. After your first apply, set `ami_id` in `terraform.tfvars` to the image you deployed so a later Canonical build does not replace servers on a routine apply.
+
 `terraform output` prints the application URL, the bastion address, and an SSH command for the database server. App servers are listed under the Auto Scaling group named in the `app_autoscaling_group` output.
 
 Each server configures itself from cloud-init on first boot (see `templates/`). The database password is created once as an SSM SecureString parameter and read by the app and database servers through their instance roles. It is never written to state or to the repository.
