@@ -66,7 +66,7 @@ PASSWORD="$(retry 12 aws ssm get-parameter \
   --output text)"
 
 # ALTER keeps an existing user in step with the parameter after a rotation.
-mysql <<SQL
+mariadb <<SQL
 CREATE DATABASE IF NOT EXISTS notes;
 CREATE USER IF NOT EXISTS 'notes_app'@'%' IDENTIFIED BY '$${PASSWORD}';
 ALTER USER 'notes_app'@'%' IDENTIFIED BY '$${PASSWORD}';
@@ -74,4 +74,4 @@ GRANT SELECT, INSERT ON notes.* TO 'notes_app'@'%';
 FLUSH PRIVILEGES;
 SQL
 
-mysql notes < /usr/local/share/notes/schema.sql
+mariadb notes < /usr/local/share/notes/schema.sql
