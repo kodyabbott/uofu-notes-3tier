@@ -3,5 +3,5 @@ resource "aws_instance" "db" {
   instance_type          = "t3.micro"
   key_name               = aws_key_pair.admin.key_name
   vpc_security_group_ids = [aws_security_group.db_sg.id]
-  subnet_id              = aws_subnet.data_subnet.id
+  subnet_id              = aws_subnet.data.id
 }

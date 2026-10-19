@@ -26,10 +26,12 @@ resource "aws_subnet" "app" {
 
 
 
-resource "aws_subnet" "data_subnet" {
+resource "aws_subnet" "data" {
   vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.20.0/24"
-  availability_zone = "us-east-1a"
+  cidr_block        = var.data_subnet_cidr
+  availability_zone = local.az_a
+
+  tags = { Name = "${var.project}-data-${local.az_a}", Tier = "data" }
 }
 
 resource "aws_internet_gateway" "igw" {
