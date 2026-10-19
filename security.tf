@@ -107,6 +107,36 @@ resource "aws_vpc_security_group_egress_rule" "web_http_out" {
   cidr_ipv4         = "0.0.0.0/0"
 }
 
+########################################
+# Internal load balancer
+########################################
+
+resource "aws_security_group" "alb" {
+  name        = "${var.project}-alb"
+  description = "Internal load balancer in front of the app tier"
+  vpc_id      = aws_vpc.main.id
+
+  tags = { Name = "${var.project}-alb" }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_http_from_web" {
+  security_group_id            = aws_security_group.alb.id
+  description                  = "Only the web tier may reach the app tier"
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = aws_security_group.web.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "alb_http_to_app" {
+  security_group_id            = aws_security_group.alb.id
+  description                  = "Requests and health checks to app servers"
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = aws_security_group.app.id
+}
+
 
 resource "aws_security_group" "app_sg" {
   name   = "app_sg"
