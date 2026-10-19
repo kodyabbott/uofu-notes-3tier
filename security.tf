@@ -137,24 +137,63 @@ resource "aws_vpc_security_group_egress_rule" "alb_http_to_app" {
   referenced_security_group_id = aws_security_group.app.id
 }
 
+########################################
+# App (Apache + PHP)
+########################################
 
-resource "aws_security_group" "app_sg" {
-  name   = "app_sg"
-  vpc_id = aws_vpc.main.id
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_security_group" "app" {
+  name        = "${var.project}-app"
+  description = "Apache and PHP application servers"
+  vpc_id      = aws_vpc.main.id
 
-  ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  tags = { Name = "${var.project}-app" }
 }
+
+resource "aws_vpc_security_group_ingress_rule" "app_http_from_alb" {
+  security_group_id            = aws_security_group.app.id
+  description                  = "Traffic arrives only through the load balancer"
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = aws_security_group.alb.id
+}
+
+resource "aws_vpc_security_group_ingress_rule" "app_ssh_from_bastion" {
+  security_group_id            = aws_security_group.app.id
+  description                  = "Admin SSH via the bastion"
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+  referenced_security_group_id = aws_security_group.bastion.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "app_mysql_to_db" {
+  security_group_id            = aws_security_group.app.id
+  description                  = "Database connections"
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+  referenced_security_group_id = aws_security_group.db.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "app_https_out" {
+  security_group_id = aws_security_group.app.id
+  description       = "Package updates and SSM Parameter Store"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
+resource "aws_vpc_security_group_egress_rule" "app_http_out" {
+  security_group_id = aws_security_group.app.id
+  description       = "Ubuntu apt mirrors are served over HTTP"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
 
 resource "aws_security_group" "db_sg" {
   name   = "db_sg"
