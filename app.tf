@@ -112,3 +112,41 @@ resource "aws_launch_template" "app" {
   tags = { Name = "${var.project}-app" }
 }
 
+resource "aws_autoscaling_group" "app" {
+  name                = "${var.project}-app"
+  min_size            = var.app_min_size
+  max_size            = var.app_max_size
+  desired_capacity    = var.app_min_size
+  vpc_zone_identifier = [for s in aws_subnet.app : s.id]
+  target_group_arns   = [aws_lb_target_group.app.arn]
+
+  # EC2 health only: the target group still gates traffic on /health.php, but
+  # a database outage must not make the group terminate every app server.
+  health_check_type         = "EC2"
+  health_check_grace_period = 300
+
+  launch_template {
+    id      = aws_launch_template.app.id
+    version = "$Latest"
+  }
+
+  instance_refresh {
+    strategy = "Rolling"
+
+    preferences {
+      min_healthy_percentage = 50
+    }
+  }
+
+  tag {
+    key                 = "Name"
+    value               = "${var.project}-app"
+    propagate_at_launch = true
+  }
+
+  lifecycle {
+    # The scaling policy owns the live size.
+    ignore_changes = [desired_capacity]
+  }
+}
+
