@@ -1,17 +1,14 @@
 terraform {
+  required_version = ">= 1.11"
 
-  backend "local" {
-    path = "./terraform.tfstate"
-  }
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "5.22.0"
+      version = "~> 6.0"
     }
-
-    tls = {
-      source  = "hashicorp/tls"
-      version = "4.0.4"
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.7"
     }
   }
 }
