@@ -1,6 +1,7 @@
 provider "aws" {
-  # Configuration options
-  region = "us-east-1"
-}
+  region = var.region
 
-provider "tls" {}
+  default_tags {
+    tags = local.common_tags
+  }
+}
