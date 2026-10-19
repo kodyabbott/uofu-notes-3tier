@@ -1,0 +1,18 @@
+# Terraform state and working files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+
+# Local variable values (contain your IP and key path)
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+
+# Private keys, never
+*.pem
+*.key
+id_*
+!*.pub
