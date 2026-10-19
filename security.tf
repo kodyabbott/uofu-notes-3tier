@@ -50,24 +50,63 @@ resource "aws_vpc_security_group_egress_rule" "bastion_http_out" {
   cidr_ipv4         = "0.0.0.0/0"
 }
 
+########################################
+# Web (Nginx)
+########################################
 
-resource "aws_security_group" "web_sg" {
-  name   = "web_sg"
-  vpc_id = aws_vpc.main.id
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+resource "aws_security_group" "web" {
+  name        = "${var.project}-web"
+  description = "Public Nginx reverse proxy"
+  vpc_id      = aws_vpc.main.id
 
-  ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  tags = { Name = "${var.project}-web" }
 }
+
+resource "aws_vpc_security_group_ingress_rule" "web_http_from_internet" {
+  security_group_id = aws_security_group.web.id
+  description       = "Public entry point for the application"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "web_ssh_from_bastion" {
+  security_group_id            = aws_security_group.web.id
+  description                  = "Admin SSH via the bastion"
+  ip_protocol                  = "tcp"
+  from_port                    = 22
+  to_port                      = 22
+  referenced_security_group_id = aws_security_group.bastion.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "web_http_to_alb" {
+  security_group_id            = aws_security_group.web.id
+  description                  = "Forward requests to the internal load balancer"
+  ip_protocol                  = "tcp"
+  from_port                    = 80
+  to_port                      = 80
+  referenced_security_group_id = aws_security_group.alb.id
+}
+
+resource "aws_vpc_security_group_egress_rule" "web_https_out" {
+  security_group_id = aws_security_group.web.id
+  description       = "Package updates"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
+resource "aws_vpc_security_group_egress_rule" "web_http_out" {
+  security_group_id = aws_security_group.web.id
+  description       = "Ubuntu apt mirrors are served over HTTP"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
 
 resource "aws_security_group" "app_sg" {
   name   = "app_sg"
