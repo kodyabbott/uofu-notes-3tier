@@ -38,6 +38,7 @@ for module in . bootstrap; do
   ) || exit 1
 done
 tests/app-bootstrap-failure.sh
+tests/db-datadir-volume.sh
 git diff --check
 ```
 

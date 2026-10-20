@@ -59,11 +59,15 @@ Package installation and SSM reads have bounded retries. Terraform explicitly
 orders startup after the relevant routing, egress, and IAM dependencies.
 
 The database script waits for its EBS data volume, formats it only when no
-filesystem is detected, and mounts it at `/var/lib/mysql` before installing
-MariaDB. A systemd mount dependency prevents later MariaDB starts without that
-mount. Instance replacement retains the separately managed volume and fixed
-private IP; attachment removal stops the old instance before detaching. A full
-Terraform destroy deletes the data volume. There is no configured backup policy.
+filesystem is detected, and mounts it at `/var/lib/mariadb` before installing
+MariaDB. This is the installed Ubuntu 26.04 MariaDB 11.8 package's native data
+directory; the inherited runbook's `/var/lib/mysql` path is legacy. After starting
+MariaDB, bootstrap queries `@@datadir` and verifies that its backing device is the
+expected EBS volume. A mismatch or failed check stops MariaDB and fails bootstrap
+before granting application access. A systemd mount dependency prevents later
+MariaDB starts without that mount. Instance replacement retains the separately
+managed volume and fixed private IP; attachment removal stops the old instance
+before detaching. A full Terraform destroy deletes the data volume. There is no configured backup policy.
 
 The ALB checks application/database health before routing. The ASG uses EC2 health,
 so an unhealthy ALB target alone does not trigger instance replacement. An app
@@ -78,7 +82,8 @@ locking via [backend.hcl](../backend.hcl). Bootstrap state is separate, local, a
 ignored by Git. Operators must arrange its custody and backup.
 
 The [workflow](../.github/workflows/terraform.yml) runs formatting, validation of
-both modules, and the app bootstrap failure test on PRs and pushes to `main`.
+both modules, the app bootstrap failure test, and the DB data-volume guard test
+on PRs and pushes to `main`.
 Only `main` can run the AWS job. Pushes plan; manual dispatch can plan, apply, or
 destroy. OIDC trust is restricted to this repository's ID-qualified `main` subject.
 The deployment role has broad infrastructure permissions; resource-name limits

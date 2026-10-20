@@ -75,7 +75,7 @@ explicit per-host SSH configuration. Never place private keys on the bastion.
 | Nginx 502/504 | Nginx logs, ALB DNS resolution, target health, web-to-ALB access |
 | Unhealthy app target | `/var/log/cloud-init-output.log`, Apache status/logs, DB reachability and service health |
 | Repeated app replacement | Bootstrap error and scheduled shutdown, package/SSM failures, NAT route and IAM permissions |
-| Database unavailable | `findmnt /var/lib/mysql`, EBS attachment, `systemctl status mariadb`, `journalctl -u mariadb` |
+| Database unavailable | `SELECT @@datadir` and `findmnt -T /var/lib/mariadb`, EBS attachment, `systemctl status mariadb`, `journalctl -u mariadb` |
 | SSH timeout | Current administrator address/CIDR, bastion IP, security groups, local key selection |
 | OIDC assume-role failure | Branch, repository identity, configured role, token subject, and trust policy |
 
@@ -85,12 +85,45 @@ volume, mount, and filesystem to Terraform's expected volume first.
 
 ## Database replacement and recovery
 
-The replacement, restore, and rotation procedures below have not been exercised
-end to end during this documentation change. Record actual results separately;
-a documented procedure is not proof that the demonstration has passed.
+The first replacement exercise on October 20, 2026 failed its persistence check.
+The old bootstrap mounted EBS at `/var/lib/mysql`, but the installed MariaDB
+package used `/var/lib/mariadb` on the root disk. The single automated test note
+was lost when that root disk was deleted. The data-volume snapshot contained only
+the unused filesystem and could not recover the note. The corrected bootstrap
+uses the native path and checks MariaDB's actual backing device. Health checks
+and the presence of a mounted volume alone do not prove persistence.
+
+During the fix rollout that day, two subsequently written user notes were carried
+over by a notes-only logical dump, imported onto the corrected EBS-backed database,
+and verified against their original row hashes. This was a verified logical
+restore, not survival across that replacement or recovery of the lost first note.
+
+The subsequent replacement test that day passed: the same EBS volume and
+filesystem UUID backed MariaDB after replacement, and all three pre-existing rows
+(the two carried-over notes and one labeled test note) matched their before/after
+SHA-256 fingerprints over id, body, writer instance, and creation time. No import
+was performed during that replacement. A new application write succeeded afterward;
+both ALB targets and the public health endpoint were healthy.
+
+The inherited runbook's `/var/lib/mysql` path is stale for this Ubuntu 26.04
+package. Recheck the actual data directory after AMI or package changes. EBS
+snapshot restore and password rotation have not been demonstrated end to end.
 
 Replacement is an outage operation. Before an authorized demonstration, record a
-known note and the current data-volume ID. Pin the current AMI and review:
+known note (including its row fields or hash), instance ID, and data-volume ID.
+On the DB host, verify the running server's actual storage before stopping it:
+
+```bash
+DB_DATADIR="$(sudo mariadb --batch --skip-column-names -e 'SELECT @@datadir')"
+findmnt --noheadings --output SOURCE,UUID,TARGET --target "$DB_DATADIR"
+lsblk -d -o NAME,SERIAL
+```
+
+Match the source device's serial to the retained EBS volume ID: the NVMe serial
+is the volume ID without its hyphen (`vol0123...` for `vol-0123...`). Stop the
+procedure if it points to the root disk, or if the query, mount, or identity check fails.
+A snapshot must cover the volume that actually contains the data. Pin the current
+AMI and review:
 
 ```bash
 terraform plan -replace=aws_instance.db -out=db-replace.tfplan
@@ -98,14 +131,23 @@ terraform plan -replace=aws_instance.db -out=db-replace.tfplan
 
 The database instance and its attachment may change; `aws_ebs_volume.db_data`
 must remain. Stop if the plan deletes/replaces that volume or unrelated working
-resources. Apply the reviewed plan only within the authorized maintenance scope.
-Afterward confirm the same volume is mounted at `/var/lib/mysql`, MariaDB is
-running, ALB targets recover, and the previously recorded note is present.
+resources. Before applying, cleanly stop the DB instance and wait for it to reach
+`stopped`; create a snapshot of the verified data volume and wait for `completed`.
+Keep the backup until independent post-replacement verification passes. Apply the
+reviewed plan only within the authorized maintenance scope.
+
+Afterward verify the new SSH host key before reconnecting to the reused private
+IP. Confirm cloud-init completed, MariaDB is running, and `SELECT @@datadir` maps
+to the same EBS volume and filesystem UUID at `/var/lib/mariadb`. Compare the
+recorded rows or hashes, verify a new application write, and confirm ALB targets
+and the public health endpoint recover. Terraform apply success alone is not
+proof that the database recovered or retained its data.
 Kody creates any required submission screenshots independently.
 
 If replacement fails, preserve the data volume and inspect attachment/mount and
 startup logs. Reverting code does not restore deleted data. There is no automated
-database backup or tested restore workflow in this repository. Before maintenance
+database backup or repeatable restore workflow in this repository; the one-off
+logical restore above does not validate EBS snapshot recovery. Before maintenance
 where data matters, arrange and verify an application-consistent backup and a
 restore procedure with the owner. An arbitrary live EBS snapshot should not be
 treated as a demonstrated database recovery mechanism.

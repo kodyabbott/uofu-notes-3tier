@@ -34,7 +34,8 @@ authorized profile and local key. Do not assume a personal machine path or accou
 
 Run `terraform fmt -recursive -check`, initialize/validate both root and bootstrap
 without the deployment backend as shown in CONTRIBUTING, and run
-`tests/app-bootstrap-failure.sh` for relevant implementation changes. For docs,
+`tests/app-bootstrap-failure.sh` and `tests/db-datadir-volume.sh` for relevant
+implementation changes. For docs,
 check facts and links; for skills, check frontmatter and discovery. When user data
 changes, render it and verify the launch-template payload stays under 16 KiB.
 Report checks actually run and their limits, not inferred runtime success.
