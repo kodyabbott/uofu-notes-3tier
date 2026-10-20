@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 # Explicit bash so run steps get -o pipefail; the implicit shell is only -e,
 # which would let "terraform plan | tee" succeed when plan fails.
@@ -51,8 +50,14 @@ jobs:
 
   terraform:
     name: ${{ github.event.inputs.action || 'plan' }}
+    # Pull requests get the static checks only. Anything that touches AWS runs
+    # from main, which is also the only ref the deploy role trusts.
+    if: github.event_name != 'pull_request'
     needs: check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     env:
       TF_VAR_admin_cidr: ${{ secrets.ADMIN_CIDR }}
       TF_VAR_ami_id: ${{ vars.AMI_ID }}
