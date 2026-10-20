@@ -62,7 +62,7 @@ Non-obvious decisions, each already argued for in comments where it lives:
 
 ## Deploy pipeline
 
-`.github/workflows/terraform.yml`: `check` job (fmt, validate for root and bootstrap, the test) then `terraform` job (OIDC assume of `notes-github-deploy`, init with `backend.hcl`, plan). Apply and destroy run only from a manual `workflow_dispatch` with that action chosen. The deploy role trusts only `refs/heads/main` and pull requests of this repo; do not add `environment:` to the job, since that changes the OIDC subject claim and the trust policy would reject it. Repo secrets: `AWS_DEPLOY_ROLE_ARN`, `ADMIN_CIDR`. Repo variables: `SSH_PUBLIC_KEY`, `AMI_ID`.
+`.github/workflows/terraform.yml`: `check` job (fmt, validate for root and bootstrap, the test) on every PR and push to `main`; `terraform` job (OIDC assume of `notes-github-deploy`, init with `backend.hcl`, plan) only on pushes to `main` and manual dispatches from `main`. Apply and destroy run only from a manual `workflow_dispatch` with that action chosen. Pull requests never get AWS credentials: a PR can rewrite the workflow it runs. The deploy role trusts only `refs/heads/main` of this repo, with GitHub's id-qualified subject (`repo:kodyabbott@646178/uofu-notes-3tier@1426283563:ref:refs/heads/main`); do not add `environment:` to the job, since that changes the subject claim. The role's IAM rights are bounded by name to the two runtime roles, not a least-privilege boundary. Repo secrets: `AWS_DEPLOY_ROLE_ARN`, `ADMIN_CIDR`. Repo variables: `SSH_PUBLIC_KEY`, `AMI_ID`.
 
 ## Context
 

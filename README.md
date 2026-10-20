@@ -93,9 +93,9 @@ terraform apply
 
 ### From GitHub Actions
 
-`.github/workflows/terraform.yml` runs format, validate, the bootstrap test and a plan on every pull request and push to `main`. Nothing is applied automatically: run the workflow by hand (Actions, "terraform", Run workflow) with `apply` or `destroy`. It authenticates to AWS with OIDC through the role that `bootstrap/` creates; the repository secrets and variables it needs are listed in `bootstrap/README.md`.
+`.github/workflows/terraform.yml` runs format, validate and the bootstrap test on every pull request and push to `main`. Pushes to `main` also run a plan. Nothing is applied automatically: run the workflow by hand from `main` (Actions, "terraform", Run workflow) with `apply` or `destroy`. The AWS job authenticates with OIDC through the role that `bootstrap/` creates, which trusts only this repository's `main` branch; the repository secrets and variables it needs are listed in `bootstrap/README.md`.
 
-By default the newest Canonical Ubuntu 26.04 image is used. After your first apply, set `ami_id` in `terraform.tfvars` to the image you deployed so a later Canonical build does not replace servers on a routine apply.
+By default the newest Canonical Ubuntu 26.04 image is used. After your first apply, set `ami_id` in `terraform.tfvars` (and the repository variable `AMI_ID` for CI) to the image you deployed so a later Canonical build does not replace servers on a routine apply.
 
 `terraform output` prints the application URL, the bastion address, and an SSH command for the database server. App servers are listed under the Auto Scaling group named in the `app_autoscaling_group` output.
 

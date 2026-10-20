@@ -134,9 +134,9 @@ data "aws_iam_policy_document" "github_assume" {
   }
 }
 
-# Everything the root module creates, no wider. IAM writes are limited to
-# the two runtime roles and profiles the root module defines; SSM to the
-# project's parameters plus Canonical's public AMI parameters.
+# What the root module creates. IAM writes are limited to the two runtime
+# roles and profiles the root module defines; SSM to the project's
+# parameters plus Canonical's public AMI parameters.
 #
 # This bounds what Terraform touches by name; it is not a least-privilege
 # boundary. ec2:* plus the right to write policies on the runtime roles is
