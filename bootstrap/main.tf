@@ -37,11 +37,30 @@ variable "github_repository" {
   default     = "kodyabbott/uofu-notes-3tier"
 }
 
+variable "github_owner_id" {
+  description = "Numeric id of the repository owner (gh api users/<owner> -q .id). GitHub puts it in the OIDC subject."
+  type        = number
+  default     = 646178
+}
+
+variable "github_repository_id" {
+  description = "Numeric id of the repository (gh api repos/<owner>/<name> -q .id). Survives renames, unlike the name."
+  type        = number
+  default     = 1426283563
+}
+
 data "aws_caller_identity" "current" {}
 
 locals {
   account_id   = data.aws_caller_identity.current.account_id
   state_bucket = "${var.project}-tfstate-${local.account_id}"
+
+  # GitHub's OIDC subject qualifies owner and repository with their numeric
+  # ids: repo:<owner>@<owner id>/<name>@<repo id>:<ref or event>.
+  github_subject_prefix = format("repo:%s@%d/%s@%d",
+    split("/", var.github_repository)[0], var.github_owner_id,
+    split("/", var.github_repository)[1], var.github_repository_id,
+  )
 }
 
 ########################################
@@ -110,8 +129,8 @@ data "aws_iam_policy_document" "github_assume" {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_repository}:ref:refs/heads/main",
-        "repo:${var.github_repository}:pull_request",
+        "${local.github_subject_prefix}:ref:refs/heads/main",
+        "${local.github_subject_prefix}:pull_request",
       ]
     }
   }
