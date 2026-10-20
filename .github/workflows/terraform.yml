@@ -70,11 +70,11 @@ jobs:
 
       - name: Plan
         if: github.event.inputs.action != 'destroy'
-        run: terraform plan -out=tfplan | tee plan.txt
+        run: terraform plan -no-color -out=tfplan | tee plan.txt
 
       - name: Plan destroy
         if: github.event.inputs.action == 'destroy'
-        run: terraform plan -destroy -out=tfplan | tee plan.txt
+        run: terraform plan -destroy -no-color -out=tfplan | tee plan.txt
 
       - name: Summarise
         run: |
