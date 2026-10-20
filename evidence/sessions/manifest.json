@@ -1,0 +1,36 @@
+{
+  "format": "Edited HTML session evidence",
+  "cutoff_utc": "2026-10-20T22:40:31.061Z",
+  "sources": {
+    "codex": {
+      "sha256": "8477b4f5c2e5e97117617623ee2aa1c08dcd542e2f3f1abd0da21b5be31c9762",
+      "session_id": "rollout-2026-10-19T17-21-11-01a15678-10af-7662-86f6-52b794eb41d5",
+      "cutoff_utc": "2026-10-20T22:40:31.061Z",
+      "first_record_utc": "2026-10-19T23:21:44.347Z",
+      "last_included_utc": "2026-10-20T22:40:31.004Z",
+      "source_records": 4910,
+      "selected_display_records": 1471,
+      "pages": 13,
+      "events": 796,
+      "tool_calls_without_recorded_result_before_cutoff": 0,
+      "message": 122,
+      "call": 337,
+      "result": 337
+    },
+    "claude": {
+      "sha256": "1415ef7db5ab024bff357e1cf9481b505917bf50527823885e1fb0b2b34f3f04",
+      "session_id": "3b4e6cda-2368-4ed0-8750-a3cb6af266b1",
+      "cutoff_utc": "2026-10-20T22:40:31.061Z",
+      "first_record_utc": "2026-10-19T22:43:58.619Z",
+      "last_included_utc": "2026-10-20T22:40:23.566Z",
+      "source_records": 2855,
+      "selected_display_records": 850,
+      "pages": 11,
+      "events": 673,
+      "tool_calls_without_recorded_result_before_cutoff": 0,
+      "message": 203,
+      "call": 235,
+      "result": 235
+    }
+  }
+}
