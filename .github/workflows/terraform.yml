@@ -51,8 +51,9 @@ jobs:
   terraform:
     name: ${{ github.event.inputs.action || 'plan' }}
     # Pull requests get the static checks only. Anything that touches AWS runs
-    # from main, which is also the only ref the deploy role trusts.
-    if: github.event_name != 'pull_request'
+    # from main, which is also the only ref the deploy role trusts; a manual
+    # dispatch from another ref is skipped rather than failing at assume-role.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: check
     runs-on: ubuntu-latest
     permissions:
