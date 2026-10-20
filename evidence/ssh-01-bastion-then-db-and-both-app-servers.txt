@@ -1,0 +1,44 @@
+Terminal transcript matching ssh-01-bastion-then-db-and-both-app-servers.png
+(2026-10-20, 16:27 Mountain / 22:27 UTC, from the workstation).
+
+❯ ssh-add ~/.ssh/uofu-notes
+Identity added: /Users/kody/.ssh/uofu-notes (uofu-notes-challenge)
+❯ ssh ubuntu@3.94.198.185 'hostname; hostname -I'
+The authenticity of host '3.94.198.185 (3.94.198.185)' can't be established.
+ED25519 key fingerprint is: SHA256:/sufD+LLhSHjdXkzEjwFSs5FlOZ4E+TAvIBvC7zz6HI
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '3.94.198.185' (ED25519) to the list of known hosts.
+ip-10-0-0-187
+10.0.0.187
+❯ ssh -J ubuntu@3.94.198.185 ubuntu@10.0.20.10 'hostname; hostname -I; findmnt -T /var/lib/mariadb; systemctl is-active mariadb'
+The authenticity of host '10.0.20.10 (<no hostip for proxy command>)' can't be established.
+ED25519 key fingerprint is: SHA256:Q8ZXBx6ql0OMdTJclpQQG1gBkx3yLmq7A+52nD4xO1Q
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '10.0.20.10' (ED25519) to the list of known hosts.
+ip-10-0-20-10
+10.0.20.10
+TARGET           SOURCE       FSTYPE OPTIONS
+/var/lib/mariadb /dev/nvme1n1 ext4   rw,relatime
+active
+❯ ssh -J ubuntu@3.94.198.185 ubuntu@10.0.10.141 'hostname; hostname -I; systemctl is-active apache2; curl -s http://localhost/health.php'
+The authenticity of host '10.0.10.141 (<no hostip for proxy command>)' can't be established.
+ED25519 key fingerprint is: SHA256:p/i/R9HbaAokLCs7NzB+w064jiqPyIffiHzlSn0/Qh8
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '10.0.10.141' (ED25519) to the list of known hosts.
+ip-10-0-10-141
+10.0.10.141
+active
+{"status":"ok","instance":"i-05843a631c2d5a472"}
+❯ ssh -J ubuntu@3.94.198.185 ubuntu@10.0.11.195 'hostname; hostname -I; systemctl is-active apache2; curl -s http://localhost/health.php'
+The authenticity of host '10.0.11.195 (<no hostip for proxy command>)' can't be established.
+ED25519 key fingerprint is: SHA256:de4ORd7uX49RM+iyzw1+UkVhmzTcTC4knllJhCIbEAc
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '10.0.11.195' (ED25519) to the list of known hosts.
+ip-10-0-11-195
+10.0.11.195
+active
+{"status":"ok","instance":"i-0f5c1ab0a7997b569"}
