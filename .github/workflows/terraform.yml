@@ -47,6 +47,7 @@ jobs:
       - run: terraform -chdir=bootstrap init -backend=false
       - run: terraform -chdir=bootstrap validate
       - run: tests/app-bootstrap-failure.sh
+      - run: tests/db-datadir-volume.sh
 
   terraform:
     name: ${{ github.event.inputs.action || 'plan' }}

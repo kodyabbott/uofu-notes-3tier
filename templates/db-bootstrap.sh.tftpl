@@ -14,7 +14,22 @@ retry() {
 }
 
 DEVICE="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${volume_id_nodash}"
-DATADIR=/var/lib/mysql
+# Ubuntu 26.04 MariaDB 11.8 uses this native path, not the legacy mysql path.
+DATADIR=/var/lib/mariadb
+
+# Check the server's actual data directory, not just our intended mount path.
+# A mounted but unused data volume does not protect the database on replacement.
+verify_datadir_volume() {
+  local actual_datadir actual_device expected_device
+  if ! actual_datadir="$(retry 6 mariadb --batch --skip-column-names -e 'SELECT @@datadir')" ||
+     ! actual_device="$(findmnt --noheadings --output SOURCE --target "$actual_datadir")" ||
+     ! expected_device="$(readlink -f "$DEVICE")" ||
+     [ -z "$actual_device" ] || [ "$actual_device" != "$expected_device" ]; then
+    echo "MariaDB data directory is not on the expected EBS data volume" >&2
+    systemctl stop mariadb
+    return 1
+  fi
+}
 
 # The data volume is attached after the instance starts; wait for it.
 for _ in $(seq 60); do
@@ -56,6 +71,7 @@ UNIT
 systemctl daemon-reload
 systemctl enable mariadb
 systemctl restart mariadb
+verify_datadir_volume
 
 # The instance role policy can lag the instance by a few seconds.
 PASSWORD="$(retry 12 aws ssm get-parameter \
