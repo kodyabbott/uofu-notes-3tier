@@ -73,8 +73,10 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Write the SSH public key
+        env:
+          SSH_PUBLIC_KEY: ${{ vars.SSH_PUBLIC_KEY }}
         run: |
-          printf '%s\n' "${{ vars.SSH_PUBLIC_KEY }}" > "$RUNNER_TEMP/admin.pub"
+          printf '%s\n' "$SSH_PUBLIC_KEY" > "$RUNNER_TEMP/admin.pub"
           echo "TF_VAR_ssh_public_key_path=$RUNNER_TEMP/admin.pub" >> "$GITHUB_ENV"
 
       - run: terraform init -backend-config=backend.hcl
