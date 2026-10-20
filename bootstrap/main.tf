@@ -134,9 +134,13 @@ data "aws_iam_policy_document" "github_assume" {
   }
 }
 
-# Everything the root module creates, no wider. IAM is limited to the
-# project's own roles, policies and instance profiles; SSM to the project's
-# parameters plus Canonical's public AMI parameters.
+# Everything the root module creates, no wider. IAM writes are limited to
+# the two runtime roles and profiles the root module defines; SSM to the
+# project's parameters plus Canonical's public AMI parameters.
+#
+# This bounds what Terraform touches by name; it is not a least-privilege
+# boundary. ec2:* plus the right to write policies on the runtime roles is
+# still powerful, so only main and the repository's admins are trusted.
 data "aws_iam_policy_document" "deploy" {
   statement {
     sid       = "State"
@@ -201,7 +205,6 @@ data "aws_iam_policy_document" "deploy" {
       "iam:PutRolePolicy",
       "iam:GetRolePolicy",
       "iam:DeleteRolePolicy",
-      "iam:PassRole",
       "iam:CreateInstanceProfile",
       "iam:DeleteInstanceProfile",
       "iam:GetInstanceProfile",
@@ -211,9 +214,26 @@ data "aws_iam_policy_document" "deploy" {
       "iam:RemoveRoleFromInstanceProfile",
     ]
     resources = [
-      "arn:aws:iam::${local.account_id}:role/${var.project}-*",
-      "arn:aws:iam::${local.account_id}:instance-profile/${var.project}-*",
+      "arn:aws:iam::${local.account_id}:role/${var.project}-app",
+      "arn:aws:iam::${local.account_id}:role/${var.project}-db",
+      "arn:aws:iam::${local.account_id}:instance-profile/${var.project}-app",
+      "arn:aws:iam::${local.account_id}:instance-profile/${var.project}-db",
     ]
+  }
+
+  statement {
+    sid     = "PassRuntimeRolesToEc2"
+    actions = ["iam:PassRole"]
+    resources = [
+      "arn:aws:iam::${local.account_id}:role/${var.project}-app",
+      "arn:aws:iam::${local.account_id}:role/${var.project}-db",
+    ]
+
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["ec2.amazonaws.com"]
+    }
   }
 
   statement {
