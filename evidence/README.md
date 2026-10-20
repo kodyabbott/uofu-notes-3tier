@@ -1,8 +1,10 @@
 # Evidence
 
 Screenshots for Part 3 of the assignment, taken from the AWS console (us-east-1)
-and the application. Console frames show Mountain time; the application shows
-UTC (Mountain is UTC minus 6). The procedures behind each demonstration are in
+and the application. The application shows UTC. Console frames show whichever
+zone the console labels in that frame: the CloudWatch alarm frames are in UTC,
+the Auto Scaling activity and CloudTrail frames are in Mountain time (UTC minus
+6). The procedures behind each demonstration are in
 [docs/operations.md](../docs/operations.md).
 
 ## Application and serving instance
@@ -14,15 +16,17 @@ instances the autoscaler added.
 ## Load test and scale-out (2026-10-20, 02:15 to 02:35 UTC)
 
 `loadtest/run.sh` ran with 8 workers against `/load.php?ms=500` through the web
-server. Average CPU rose to about 75%, the target tracking alarm fired at 02:20
-UTC, the group went from 2 to 4 instances, and both new instances were healthy
-and serving within two minutes.
+server, as a 900 second run with an overlapping 720 second run started once the
+group had scaled, to keep the alarm active while screenshots were taken. Average
+CPU rose to about 75%, the target tracking alarm fired at 02:20:23 UTC, the group
+launched two instances at 02:20:32 UTC, and both were healthy in the target group
+by 02:22:25 UTC, within about two minutes of launch.
 
 | File | Shows |
 | --- | --- |
-| `load-test-01-cloudwatch-alarm-high-in-alarm.png` | `TargetTracking-notes-app-AlarmHigh` in ALARM, threshold 50, 3 of 3 datapoints |
+| `load-test-01-cloudwatch-alarm-high-in-alarm.png` | `TargetTracking-notes-app-AlarmHigh` in ALARM, threshold 50, 3 of 3 datapoints (graph in UTC) |
 | `load-test-02-cloudwatch-alarms-list.png` | Both target tracking alarms; AlarmHigh last changed 02:20:23 UTC |
-| `load-test-03-asg-activity-history-2-to-4.png` | Activity history: alarm triggered the policy, desired capacity 2 to 4, two launches |
+| `load-test-03-asg-activity-history-2-to-4.png` | Activity history: alarm triggered the policy, desired capacity 2 to 4, two launches at 8:20:32 PM Mountain |
 | `load-test-04-asg-instances-4-healthy.png` | Auto Scaling group with 4 InService, healthy, across two AZs |
 | `load-test-05-target-group-4-healthy.png` | Target group with all four targets healthy, including the two new ones |
 | `load-test-06-alb-resource-map-4-targets.png` | Load balancer resource map, 4 of 4 targets healthy |
@@ -36,10 +40,13 @@ and serving within two minutes.
 ## Database replacement (2026-10-20, 18:35 to 18:41 UTC)
 
 The database server `i-083f73a1d78e1d581` was stopped cleanly, its data volume
-`vol-057d7e692484adf0c` was snapshotted, and `terraform apply` with
-`-replace=aws_instance.db` destroyed it and created `i-092fbd57b6fab158c` at the
-same private IP with the same volume attached. No data was imported after the
-replacement; the rows came back from the retained volume.
+`vol-057d7e692484adf0c` was snapshotted, and a plan saved with
+`terraform plan -replace=aws_instance.db -out=...` was reviewed and then applied.
+That destroyed the server and created `i-092fbd57b6fab158c` at the same private
+IP with the same volume attached. No data was imported after the replacement;
+the rows came back from the retained volume. CloudTrail establishes the instance
+and disk lifecycle; the row contents were verified by comparing per-row hashes
+captured before and after.
 
 An earlier replacement that day failed its persistence check: the inherited
 runbook's `/var/lib/mysql` path is not where the Ubuntu 26.04 MariaDB package
@@ -47,12 +54,15 @@ keeps its data, so the volume was mounted at the wrong place and one automated
 test note was lost with the old root disk. The bootstrap was corrected to use
 `/var/lib/mariadb` and to refuse to serve the application unless MariaDB's real
 data directory is on the volume. The two user notes written before that fix were
-carried onto the corrected volume by a table dump. The screenshots below are from
-the replacement run after the fix.
+carried onto the corrected volume by a table dump. `db-replace-01` and `02`
+show those two notes as they were at 18:13 UTC, before the fix; the console frames
+and the "after" frames are from the replacement run after the fix. The marker
+note written at 18:34 UTC, between the carry-over and the final replacement, has
+no "before" screenshot of its own; it appears in the "after" frames.
 
 | File | Shows |
 | --- | --- |
-| `db-replace-01-notes-before-served-by-i-0f5c1ab0a7997b569.png` | Two notes present before the replacement (18:13 UTC) |
+| `db-replace-01-notes-before-served-by-i-0f5c1ab0a7997b569.png` | The two user notes at 18:13 UTC, before the fix rollout and the replacement |
 | `db-replace-02-notes-before-served-by-i-05843a631c2d5a472.png` | Same two notes from the other app instance |
 | `db-replace-03-cloudtrail-old-db-i-083f73a1d78e1d581-stopped-detached-terminated.png` | CloudTrail: old DB launched 12:31, volume attached, StopInstances 12:35 and 12:36, DetachVolume 12:37:01, TerminateInstances 12:37:12 (Mountain) |
 | `db-replace-04-cloudtrail-new-db-i-092fbd57b6fab158c-launched-same-volume-attached.png` | CloudTrail: new DB RunInstances 12:37:23, AttachVolume of `vol-057d7e692484adf0c` 12:37:47 (Mountain) |
