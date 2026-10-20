@@ -83,6 +83,19 @@ and accept SSH only from the bastion's security group.
 | `ssh-01-bastion-then-db-and-both-app-servers.png` | Bastion `ip-10-0-0-187`; database `ip-10-0-20-10` with `/var/lib/mariadb` on `/dev/nvme1n1` and MariaDB active; app servers `ip-10-0-10-141` and `ip-10-0-11-195` with Apache active and `/health.php` returning ok |
 | `ssh-01-bastion-then-db-and-both-app-servers.txt` | The same session as text |
 
+## AI-assisted development sessions
+
+[Edited Codex and Claude transcripts](sessions/index.html) record the technical
+prompts, agent coordination, tool calls, tests, failures, and corrections through
+October 20, 2026, 22:40 UTC. Download or clone the repository and open
+`evidence/sessions/index.html` in a browser to read the HTML pages.
+
+feedback, interview logistics, unrelated discussion, private context, browser
+and authentication interactions, images, internal model reasoning, and sensitive
+identifiers are omitted or redacted. UTC timestamps, source-line
+references, and snapshot hashes explain the scope. The original logs remain
+private and are not included in Git. This archive is separate from `NOTES.md`.
+
 ## Still to capture
 
 - `terraform destroy` and the empty account afterwards.
