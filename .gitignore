@@ -16,3 +16,6 @@ crash.*.log
 *.key
 id_*
 !*.pub
+
+# Personal Claude Code preferences
+CLAUDE.local.md
