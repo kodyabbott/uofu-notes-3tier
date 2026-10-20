@@ -16,6 +16,12 @@ permissions:
   contents: read
   id-token: write
 
+# Explicit bash so run steps get -o pipefail; the implicit shell is only -e,
+# which would let "terraform plan | tee" succeed when plan fails.
+defaults:
+  run:
+    shell: bash
+
 # One Terraform run at a time against the shared state.
 concurrency:
   group: terraform-notes
