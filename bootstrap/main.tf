@@ -124,14 +124,12 @@ data "aws_iam_policy_document" "github_assume" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # Only this repository, and only its main branch or pull requests.
+    # Only this repository, and only its main branch. Pull requests never
+    # reach AWS: a pull request can rewrite the workflow it runs.
     condition {
-      test     = "StringLike"
+      test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values = [
-        "${local.github_subject_prefix}:ref:refs/heads/main",
-        "${local.github_subject_prefix}:pull_request",
-      ]
+      values   = ["${local.github_subject_prefix}:ref:refs/heads/main"]
     }
   }
 }
