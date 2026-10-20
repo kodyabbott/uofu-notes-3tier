@@ -19,3 +19,6 @@ id_*
 
 # Personal Claude Code preferences
 CLAUDE.local.md
+
+# macOS
+.DS_Store
