@@ -83,6 +83,11 @@ The deadline and how to submit are in the email that came with this assignment. 
 
 ## Deploying
 
+For team maintenance, start with [CONTRIBUTING.md](CONTRIBUTING.md), the
+[implementation reference](docs/architecture.md), and [operations](docs/operations.md).
+Agent guidance is in [AGENTS.md](AGENTS.md); pipeline setup is in
+[bootstrap/README.md](bootstrap/README.md). The original challenge text above is unchanged.
+
 Prerequisites: Terraform 1.11 or newer, AWS credentials for an admin role in the target account, and an SSH key pair on your machine.
 
 ```bash
