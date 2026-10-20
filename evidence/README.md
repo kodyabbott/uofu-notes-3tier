@@ -71,8 +71,18 @@ no "before" screenshot of its own; it appears in the "after" frames.
 | `db-replace-07-notes-after-served-by-i-05843a631c2d5a472.png` | All four notes after the replacement: the two originals, a marker written at 18:34 UTC before the swap and one written at 18:39 UTC after it |
 | `db-replace-08-notes-after-served-by-i-0f5c1ab0a7997b569.png` | Same four notes from the other app instance |
 
+## SSH through the bastion (2026-10-20, 22:27 UTC)
+
+From the workstation, with the challenge key loaded in the SSH agent: the
+bastion directly, then the database server and both app servers through the
+bastion with `ssh -J`. The app and database servers have no public addresses
+and accept SSH only from the bastion's security group.
+
+| File | Shows |
+| --- | --- |
+| `ssh-01-bastion-then-db-and-both-app-servers.png` | Bastion `ip-10-0-0-187`; database `ip-10-0-20-10` with `/var/lib/mariadb` on `/dev/nvme1n1` and MariaDB active; app servers `ip-10-0-10-141` and `ip-10-0-11-195` with Apache active and `/health.php` returning ok |
+| `ssh-01-bastion-then-db-and-both-app-servers.txt` | The same session as text |
+
 ## Still to capture
 
-- SSH from the workstation through the bastion to an app server and to the
-  database server.
 - `terraform destroy` and the empty account afterwards.
