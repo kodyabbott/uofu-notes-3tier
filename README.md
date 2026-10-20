@@ -87,9 +87,13 @@ Prerequisites: Terraform 1.11 or newer, AWS credentials for an admin role in the
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars   # set your public key path and your IP as a /32
-terraform init
+terraform init -backend-config=backend.hcl     # state lives in S3; see bootstrap/ and backend.hcl
 terraform apply
 ```
+
+### From GitHub Actions
+
+`.github/workflows/terraform.yml` runs format, validate, the bootstrap test and a plan on every pull request and push to `main`. Nothing is applied automatically: run the workflow by hand (Actions, "terraform", Run workflow) with `apply` or `destroy`. It authenticates to AWS with OIDC through the role that `bootstrap/` creates; the repository secrets and variables it needs are listed in `bootstrap/README.md`.
 
 By default the newest Canonical Ubuntu 26.04 image is used. After your first apply, set `ami_id` in `terraform.tfvars` to the image you deployed so a later Canonical build does not replace servers on a routine apply.
 

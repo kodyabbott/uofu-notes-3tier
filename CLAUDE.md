@@ -25,6 +25,7 @@ export AWS_PROFILE=AWSAdministratorAccess-354458181052
 
 ```bash
 terraform fmt -recursive -check          # formatting (CI will enforce)
+terraform init -backend-config=backend.hcl   # S3 backend; bucket and OIDC deploy role come from bootstrap/ (already applied)
 terraform validate
 tests/app-bootstrap-failure.sh           # the only test: app bootstrap failure path with stubbed commands
 terraform plan -input=false              # expect "62 to add" from a clean account
@@ -58,6 +59,10 @@ Non-obvious decisions, each already argued for in comments where it lives:
 - Web tier: `associate_public_ip_address = true` gives cloud-init a route out before the EIP association exists (the instance cannot depend on its own association). Nginx uses `resolver 169.254.169.253` with a variable `proxy_pass` so ALB IP changes are picked up.
 - AMI: `var.ami_id` null means "Canonical's current 26.04 image from the SSM public parameter"; Kody pins the deployed image in `terraform.tfvars` so a new Canonical build does not replace servers on a routine apply.
 - Internal ALB is plain HTTP (no certificate for an internal name); accepted and to be disclosed in Kody's security review.
+
+## Deploy pipeline
+
+`.github/workflows/terraform.yml`: `check` job (fmt, validate for root and bootstrap, the test) then `terraform` job (OIDC assume of `notes-github-deploy`, init with `backend.hcl`, plan). Apply and destroy run only from a manual `workflow_dispatch` with that action chosen. The deploy role trusts only `refs/heads/main` and pull requests of this repo; do not add `environment:` to the job, since that changes the OIDC subject claim and the trust policy would reject it. Repo secrets: `AWS_DEPLOY_ROLE_ARN`, `ADMIN_CIDR`. Repo variables: `SSH_PUBLIC_KEY`, `AMI_ID`.
 
 ## Context
 
