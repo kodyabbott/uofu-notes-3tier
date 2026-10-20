@@ -22,13 +22,13 @@
       "session_id": "3b4e6cda-2368-4ed0-8750-a3cb6af266b1",
       "cutoff_utc": "2026-10-20T22:40:31.061Z",
       "first_record_utc": "2026-10-19T22:43:58.619Z",
-      "last_included_utc": "2026-10-20T22:40:23.566Z",
+      "last_included_utc": "2026-10-20T22:39:51.944Z",
       "source_records": 2855,
       "selected_display_records": 850,
       "pages": 11,
-      "events": 673,
+      "events": 663,
       "tool_calls_without_recorded_result_before_cutoff": 0,
-      "message": 203,
+      "message": 193,
       "call": 235,
       "result": 235
     }
