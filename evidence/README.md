@@ -119,7 +119,8 @@ below precede those five automated writes.
 
 Before the first destroy, the database was backed up as a private AMI covering
 its root and data volumes, with a separate snapshot of each volume as well.
-Those four completed snapshots and three historical snapshots were retained.
+Those four completed snapshots and three historical snapshots were initially retained;
+Kody subsequently removed the snapshots on October 20, as recorded below.
 The original four notes were also saved in a private SQL dump; a restore into an
 isolated scratch schema matched the original schema, count, and ordered row
 hashes. Before the final destroy, Nginx was stopped and all six notes from the
@@ -132,8 +133,18 @@ and all 21 cleanup checks passed. Codex and Claude independently verified that
 the application instances, volumes, networking, load balancer, scaling resources,
 SSM parameter, and runtime IAM resources were gone. The recovery AMI, seven
 snapshots, and seven separate bootstrap resources remained intentionally retained;
-unrelated account resources were left intact. Backups and raw operational records
-remain private outside this repository.
+unrelated account resources were left intact. This describes the inventory at the
+time of those checks. Kody subsequently confirmed removing the snapshots on
+October 20. The EC2 dashboard captured at 21:13 Mountain time shows zero snapshots
+and zero instances, Auto Scaling groups, load balancers, Elastic IPs, and volumes
+in us-east-1. The dashboard does not establish the later status of the recovery
+AMI or the separately managed bootstrap resources. Private SQL dumps and raw
+operational records are outside this repository.
+
+| Final cleanup screenshot | Shows |
+| --- | --- |
+| [destroy-01-github-actions-success.png](destroy-01-github-actions-success.png) | Successful final-destroy workflow and destroy job for run 39525636687. The displayed summary is the plan for 62 deletions; the completed apply log confirms 62 resources destroyed. |
+| [destroy-02-ec2-dashboard-after-cleanup.png](destroy-02-ec2-dashboard-after-cleanup.png) | EC2 dashboard in us-east-1 after cleanup, with zero instances, Auto Scaling groups, load balancers, Elastic IPs, volumes, and snapshots. |
 
 ## AI-assisted development sessions
 
@@ -148,10 +159,7 @@ identifiers are omitted or redacted. UTC timestamps, source-line
 references, and snapshot hashes explain the scope. The original logs remain
 private and are not included in Git. This archive is separate from `NOTES.md`.
 
-## Still to capture
+## Cleanup evidence captured
 
-The destroy and redeploy operations are complete. The remaining screenshots are:
-
-- The successful final-destroy Actions summary, including the 62-destroyed result.
-- Post-destroy AWS console views showing no live application resources, with the
-  retained recovery AMI, snapshots, and bootstrap resources accounted for.
+The final-destroy workflow screenshot and post-cleanup EC2 dashboard screenshot
+are included above, alongside the destroy/redeploy run links and execution record.
