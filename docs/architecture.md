@@ -99,5 +99,5 @@ or VPC flow logging. Password rotation requires coordinated operator work.
 The CPU load exercise does not establish a supported concurrent-user count.
 
 Use [operations](operations.md) for procedures and [contributing](../CONTRIBUTING.md)
-for change review. Changes to these behaviors require implementation and evidence;
+for change review. Proposed improvements are in the [roadmap](roadmap.md). Changes to these behaviors require implementation and evidence;
 documentation alone does not establish that a live deployment has passed a test.
