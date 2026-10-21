@@ -1,0 +1,1092 @@
+{
+    "id": "1282c0f4-4ad2-46a3-92b3-2d5b06c62a9d",
+    "title": "UofU Notes — AWS Architecture (Reference)",
+    "product": "lucidchart",
+    "pages": [
+        {
+            "id": "0_0",
+            "title": "01 · Request flow",
+            "index": 0,
+            "items": {
+                "shapes": [
+                    {
+                        "id": "S~XE2N8FGkL-",
+                        "class": "PrivateSubnetAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "App subnet · AZ B"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "U.XE4tk.En2d",
+                                "b4XEeObm~BAe"
+                            ],
+                            "lines": [],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "zaYE-5mXfjrY",
+                        "class": "VirtualPrivateCloudVPCAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Virtual private cloud (VPC)"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "4~XEqXbRjCDM",
+                                "E-XEHio9vm7I",
+                                "GcYE5mAzheOH",
+                                "OcYEd3K~KRCS",
+                                "OfYETxhTS3ua",
+                                "PgYE4nXPKevs",
+                                "S~XE2N8FGkL-",
+                                "T~XE5wquwOGU",
+                                "U.XE4tk.En2d",
+                                "U.XE98Vqu-mb",
+                                "UcYELf1nVrHY",
+                                "b4XE1NMClAWR",
+                                "b4XE6F0WL72R",
+                                "b4XEE8XPgyM~",
+                                "b4XEeObm~BAe",
+                                "b4XEulJcws3i",
+                                "b4XEyBgB8gmI",
+                                "b4XEz3aWm5JJ",
+                                "p~XEBcBHZPDR",
+                                "zgYE9-luMeny",
+                                "zgYEATYv4-qO"
+                            ],
+                            "lines": [
+                                "3hYExqf6UiX2",
+                                "FmYE_nskXxlX",
+                                "NmYEtA6A0kck",
+                                "aoYEr5CxoF-H",
+                                "b4XE7nsIk-y-",
+                                "b4XERb-AnK0V",
+                                "b4XEUvGdUHSo",
+                                "b4XEY2SPUqFP",
+                                "b4XEiW5thb3H",
+                                "b4XEka_OEfRF"
+                            ],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "b4XEulJcws3i",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "Private app subnet · AZ A\nApache + PHP on EC2"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEO9_.o8A9",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "Web users"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "UcYELf1nVrHY",
+                        "class": "ArchAmazonElasticBlockStoreAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Amazon EBS"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "U.XE4tk.En2d",
+                        "class": "ArchAmazonEC2AWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": ""
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "IgYE-JgOaUs2",
+                        "class": "ResInternet48LightAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Internet"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "VaYEiBdYN8Y8",
+                        "class": "RegionAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Region · us-east-1"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "4~XEqXbRjCDM",
+                                "E-XEHio9vm7I",
+                                "GcYE5mAzheOH",
+                                "OcYEd3K~KRCS",
+                                "OfYETxhTS3ua",
+                                "PgYE4nXPKevs",
+                                "S~XE2N8FGkL-",
+                                "T~XE5wquwOGU",
+                                "U.XE4tk.En2d",
+                                "U.XE98Vqu-mb",
+                                "UcYELf1nVrHY",
+                                "YfYEKICJjNeW",
+                                "b4XE1NMClAWR",
+                                "b4XE6F0WL72R",
+                                "b4XEE8XPgyM~",
+                                "b4XEeObm~BAe",
+                                "b4XEulJcws3i",
+                                "b4XEyBgB8gmI",
+                                "b4XEz3aWm5JJ",
+                                "p~XEBcBHZPDR",
+                                "zaYE-5mXfjrY",
+                                "zgYE9-luMeny",
+                                "zgYEATYv4-qO"
+                            ],
+                            "lines": [
+                                "3hYExqf6UiX2",
+                                "FmYE_nskXxlX",
+                                "NmYEtA6A0kck",
+                                "aoYEr5CxoF-H",
+                                "b4XE7nsIk-y-",
+                                "b4XERb-AnK0V",
+                                "b4XEUvGdUHSo",
+                                "b4XEY2SPUqFP",
+                                "b4XEiW5thb3H",
+                                "b4XEka_OEfRF"
+                            ],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "4~XEqXbRjCDM",
+                        "class": "PublicSubnetAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Public subnet\nAZ A"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "E-XEHio9vm7I",
+                                "OfYETxhTS3ua",
+                                "PgYE4nXPKevs",
+                                "b4XE6F0WL72R"
+                            ],
+                            "lines": [],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "b4XEz3aWm5JJ",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "INTERNAL ALB\nPrivate app subnets · AZ A + B\nHealth check: /health.php"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEeObm~BAe",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "Private app subnet · AZ B\nApache + PHP on EC2"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "E-XEHio9vm7I",
+                        "class": "ArchAmazonEC2AWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": ""
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "OcYEd3K~KRCS",
+                        "class": "ResElasticLoadBalancingApplicationLoadBalancerAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Application Load Balancer"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "YfYEKICJjNeW",
+                        "class": "ResAmazonVPCInternetGatewayAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "IGW"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "GcYE5mAzheOH",
+                        "class": "ArchAmazonEC2AWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Amazon EC2"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "OfYETxhTS3ua",
+                        "class": "ResAmazonVPCNATGatewayAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "NAT gateway\nElastic IP"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "T~XE5wquwOGU",
+                        "class": "PrivateSubnetAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Data subnet\nAZ A"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "GcYE5mAzheOH",
+                                "UcYELf1nVrHY",
+                                "b4XEE8XPgyM~",
+                                "b4XEyBgB8gmI"
+                            ],
+                            "lines": [
+                                "aoYEr5CxoF-H",
+                                "b4XEY2SPUqFP"
+                            ],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "PgYE4nXPKevs",
+                        "class": "ArchAmazonEC2AWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Bastion EC2\nSSH via admin CIDR"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XE1NMClAWR",
+                        "class": "LucidNativeMermaidSubgraphBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "APP TIER · Auto Scaling\n2–4 total · CPU target 50%"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "S~XE2N8FGkL-",
+                                "U.XE4tk.En2d",
+                                "U.XE98Vqu-mb",
+                                "b4XEeObm~BAe",
+                                "b4XEulJcws3i",
+                                "p~XEBcBHZPDR"
+                            ],
+                            "lines": [],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "b4XE6F0WL72R",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "WEB TIER · PUBLIC AZ A\nNginx on EC2\nStable Elastic IP · HTTP only"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "zgYEATYv4-qO",
+                        "class": "ResAmazonRoute53RouteTableAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "PRIVATE ROUTE TABLE\nApp A+B & data subnets\n0.0.0.0/0 → NAT\nVPC CIDR → local"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "IaYEA8jvp7im",
+                        "class": "AWSAccountAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "AWS Account"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "4~XEqXbRjCDM",
+                                "E-XEHio9vm7I",
+                                "GcYE5mAzheOH",
+                                "OcYEd3K~KRCS",
+                                "OfYETxhTS3ua",
+                                "PgYE4nXPKevs",
+                                "S~XE2N8FGkL-",
+                                "T~XE5wquwOGU",
+                                "U.XE4tk.En2d",
+                                "U.XE98Vqu-mb",
+                                "UcYELf1nVrHY",
+                                "VaYEiBdYN8Y8",
+                                "YfYEKICJjNeW",
+                                "b4XE1NMClAWR",
+                                "b4XE6F0WL72R",
+                                "b4XEE8XPgyM~",
+                                "b4XEeObm~BAe",
+                                "b4XEulJcws3i",
+                                "b4XEyBgB8gmI",
+                                "b4XEz3aWm5JJ",
+                                "p~XEBcBHZPDR",
+                                "zaYE-5mXfjrY",
+                                "zgYE9-luMeny",
+                                "zgYEATYv4-qO"
+                            ],
+                            "lines": [
+                                "3hYExqf6UiX2",
+                                "FmYE_nskXxlX",
+                                "NmYEtA6A0kck",
+                                "aoYEr5CxoF-H",
+                                "b4XE7nsIk-y-",
+                                "b4XERb-AnK0V",
+                                "b4XEUvGdUHSo",
+                                "b4XEY2SPUqFP",
+                                "b4XEiW5thb3H",
+                                "b4XEka_OEfRF"
+                            ],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "p~XEBcBHZPDR",
+                        "class": "PrivateSubnetAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "App subnet · AZ A"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "U.XE98Vqu-mb",
+                                "b4XEulJcws3i"
+                            ],
+                            "lines": [],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "zgYE9-luMeny",
+                        "class": "ResAmazonRoute53RouteTableAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "PUBLIC ROUTE TABLE\nPublic subnet association\n0.0.0.0/0 → IGW\nVPC CIDR → local"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEE8XPgyM~",
+                        "class": "LucidNativeMermaidCylinderBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "Encrypted EBS\n/var/lib/mariadb\nRetained on DB instance replacement"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "U.XE98Vqu-mb",
+                        "class": "ArchAmazonEC2AWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": ""
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEyBgB8gmI",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "DATA TIER · PRIVATE AZ A\nMariaDB on EC2\nFixed private IP"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "UjcFcy_Qa.mm",
+                        "class": "PresentationFrameBlock",
+                        "textAreas": [],
+                        "customData": [],
+                        "linkedData": []
+                    }
+                ],
+                "lines": [
+                    {
+                        "id": "aoYEr5CxoF-H",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "b4XEyBgB8gmI"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "b4XEE8XPgyM~"
+                        },
+                        "textAreas": [],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEY2SPUqFP",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "b4XEyBgB8gmI"
+                        },
+                        "endpoint2": {
+                            "style": "None",
+                            "connectedTo": "b4XEE8XPgyM~"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": ""
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XE7nsIk-y-",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "b4XEulJcws3i"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "b4XEyBgB8gmI"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "TCP 3306"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEcTMbu6da",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "b4XEO9_.o8A9"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "b4XE6F0WL72R"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "HTTP 80"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEka_OEfRF",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "b4XEz3aWm5JJ"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "b4XEulJcws3i"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "HTTP 80"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "NmYEtA6A0kck",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": null
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": null
+                        },
+                        "textAreas": [],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "QmYEvAkSxmyF",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "YfYEKICJjNeW"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "IgYE-JgOaUs2"
+                        },
+                        "textAreas": [],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "FmYE_nskXxlX",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "OfYETxhTS3ua"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "YfYEKICJjNeW"
+                        },
+                        "textAreas": [],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEUvGdUHSo",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "b4XE6F0WL72R"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "b4XEz3aWm5JJ"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "HTTP 80"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "3hYExqf6UiX2",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "OcYEd3K~KRCS"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": null
+                        },
+                        "textAreas": [],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XERb-AnK0V",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "b4XEeObm~BAe"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "b4XEyBgB8gmI"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "TCP 3306"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "b4XEiW5thb3H",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "b4XEz3aWm5JJ"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "b4XEeObm~BAe"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "HTTP 80"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    }
+                ],
+                "groups": [],
+                "layers": []
+            },
+            "customData": [],
+            "linkedData": []
+        },
+        {
+            "id": "3WXEH8MS4Yfw",
+            "title": "02 · Access and operations",
+            "index": 1,
+            "items": {
+                "shapes": [
+                    {
+                        "id": "s4XE1~sCrroG",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "Internet gateway"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "zfYExhRiw7iq",
+                        "class": "ArchAmazonEC2AWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Amazon EC2"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEXI03cXe0",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "SSM Parameter Store\nDB password: SecureString\nRead using instance IAM roles"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEiztu3C2l",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "Administrator\nAllowed admin CIDR"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEJQwhC8F1",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "SSH targets\nNginx, app, and DB EC2 instances"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEMW1~ZSb4",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "App + DB EC2\nPrivate subnets\nNo public IPs"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEKxFXg_.l",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "Bastion EC2\nPublic subnet · AZ A"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XE~RhSHCPL",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "Internet\nPackage repositories"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "zfYEBnQ8P25m",
+                        "class": "ArchAmazonEC2AWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Amazon EC2"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "ZfYEcGAiMhs9",
+                        "class": "ResAmazonVPCInternetGatewayAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Internet gateway"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "-fYEmaZ.Aiya",
+                        "class": "ResAWSSystemsManagerParameterStoreAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Parameter Store"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "zfYE3d7iyrkH",
+                        "class": "ArchAmazonEC2AWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "Amazon EC2"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XERaGV2QQw",
+                        "class": "LucidNativeMermaidSubgraphBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "OUTBOUND ACCESS · us-east-1"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "-fYEmaZ.Aiya",
+                                "NfYEJ25DPa.D",
+                                "ZfYEcGAiMhs9",
+                                "s4XE1~sCrroG",
+                                "s4XE2zgE~i4G",
+                                "s4XEMW1~ZSb4",
+                                "s4XEXI03cXe0",
+                                "s4XE~RhSHCPL",
+                                "zfYE3d7iyrkH"
+                            ],
+                            "lines": [
+                                "s4XEiK7-CqEN",
+                                "s4XEoRJRLBel",
+                                "s4XEsD8eNArN",
+                                "s4XEw2BXtOfM"
+                            ],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "s4XE50jUUCfs",
+                        "class": "LucidNativeMermaidSubgraphBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "ADMINISTRATION"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": [],
+                        "contains": {
+                            "shapes": [
+                                "s4XEJQwhC8F1",
+                                "s4XEKxFXg_.l",
+                                "s4XEiztu3C2l",
+                                "zfYEBnQ8P25m",
+                                "zfYExhRiw7iq"
+                            ],
+                            "lines": [
+                                "s4XEK4OtgD.d",
+                                "s4XEj2g34jMn"
+                            ],
+                            "groups": []
+                        }
+                    },
+                    {
+                        "id": "s4XE2zgE~i4G",
+                        "class": "LucidNativeMermaidRectangleBlock",
+                        "textAreas": [
+                            {
+                                "label": "Text",
+                                "text": "NAT gateway\nPublic subnet\nAZ A"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "NfYEJ25DPa.D",
+                        "class": "ResAmazonVPCNATGatewayAWS2024",
+                        "textAreas": [
+                            {
+                                "label": "Title",
+                                "text": "NAT gateway"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "dkcFAerD_IGj",
+                        "class": "PresentationFrameBlock",
+                        "textAreas": [],
+                        "customData": [],
+                        "linkedData": []
+                    }
+                ],
+                "lines": [
+                    {
+                        "id": "s4XEK4OtgD.d",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "s4XEKxFXg_.l"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "s4XEJQwhC8F1"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "SSH 22"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEw2BXtOfM",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "s4XEMW1~ZSb4"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "s4XE2zgE~i4G"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "HTTP / HTTPS egress"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEoRJRLBel",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "s4XE2zgE~i4G"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "s4XE1~sCrroG"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": ""
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEj2g34jMn",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "s4XEiztu3C2l"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "s4XEKxFXg_.l"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "SSH 22"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEiK7-CqEN",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "s4XE1~sCrroG"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "s4XEXI03cXe0"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "HTTPS 443 · secret\nretrieval"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    },
+                    {
+                        "id": "s4XEsD8eNArN",
+                        "endpoint1": {
+                            "style": "None",
+                            "connectedTo": "s4XE1~sCrroG"
+                        },
+                        "endpoint2": {
+                            "style": "Arrow",
+                            "connectedTo": "s4XE~RhSHCPL"
+                        },
+                        "textAreas": [
+                            {
+                                "label": "MermaidLabel",
+                                "text": "HTTP / HTTPS"
+                            }
+                        ],
+                        "customData": [],
+                        "linkedData": []
+                    }
+                ],
+                "groups": [],
+                "layers": []
+            },
+            "customData": [],
+            "linkedData": []
+        }
+    ],
+    "data": {
+        "collections": []
+    },
+    "accountId": 111111111
+}
