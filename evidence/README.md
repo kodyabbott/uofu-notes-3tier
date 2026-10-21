@@ -1,7 +1,8 @@
 # Evidence
 
-Screenshots for Part 3 of the assignment, taken from the AWS console (us-east-1)
-and the application. The application shows UTC. Console frames show whichever
+Screenshots and execution records for the challenge, including the Part 3
+demonstrations and Part 5 cleanup. Screenshots are from the AWS console
+(us-east-1) and the application. The application shows UTC. Console frames show whichever
 zone the console labels in that frame: the CloudWatch alarm frames are in UTC,
 the Auto Scaling activity and CloudTrail frames are in Mountain time (UTC minus
 6). The procedures behind each demonstration are in
@@ -83,6 +84,57 @@ and accept SSH only from the bastion's security group.
 | `ssh-01-bastion-then-db-and-both-app-servers.png` | Bastion `ip-10-0-0-187`; database `ip-10-0-20-10` with `/var/lib/mariadb` on `/dev/nvme1n1` and MariaDB active; app servers `ip-10-0-10-141` and `ip-10-0-11-195` with Apache active and `/health.php` returning ok |
 | `ssh-01-bastion-then-db-and-both-app-servers.txt` | The same session as text |
 
+## Destroy, redeploy, and final cleanup (October 20, 2026)
+
+The application stack was destroyed, rebuilt from the same revision, smoke-tested,
+and destroyed again from 18:42 to 19:13 Mountain time (October 21, 00:42 to
+01:13 UTC). All three operations ran through GitHub Actions at commit
+`fbc09deb96032048dc728f6aa9706fcd87ab0ef1`.
+
+| Step | GitHub Actions run | Result |
+| --- | --- | --- |
+| First destroy | [39522931042](https://github.com/kodyabbott/uofu-notes-3tier/actions/runs/39522931042) | Success; 62 resources destroyed |
+| Fresh deployment | [39523680053](https://github.com/kodyabbott/uofu-notes-3tier/actions/runs/39523680053) | Success; 62 resources created |
+| Final destroy | [39525636687](https://github.com/kodyabbott/uofu-notes-3tier/actions/runs/39525636687) | Success; 62 resources destroyed |
+
+The rebuilt application started with an empty notes table, without an import of
+old notes or manual application repairs. The screenshots below show the empty
+page through both app servers, followed by Kody's `testing 1` note. That note was
+written through `i-010ad9afeb4bf9838` and read through both app servers.
+
+A subsequent live smoke test passed 20 consecutive health checks and used five
+labeled notes to verify writes through both app servers. Both servers also served
+pages containing all six notes, including `testing 1`; both load balancer targets
+were healthy. Codex and Claude independently checked the results. The screenshots
+below precede those five automated writes.
+
+| File | Shows |
+| --- | --- |
+| [redeploy-01-ec2-new-running-and-old-terminated.png](redeploy-01-ec2-new-running-and-old-terminated.png) | Five new instances running and five previous instances terminated; several new status checks are still initializing |
+| [redeploy-02-github-actions-apply-success.png](redeploy-02-github-actions-apply-success.png) | Successful fresh deployment at `fbc09de`; the summary shows a plan for 62 creates |
+| [redeploy-03-empty-notes-served-by-i-0548fdcf933923818.png](redeploy-03-empty-notes-served-by-i-0548fdcf933923818.png) | Empty notes page served by the app instance in us-east-1b |
+| [redeploy-04-empty-notes-served-by-i-010ad9afeb4bf9838.png](redeploy-04-empty-notes-served-by-i-010ad9afeb4bf9838.png) | Empty notes page served by the app instance in us-east-1a |
+| [redeploy-05-note-served-by-writer-i-010ad9afeb4bf9838.png](redeploy-05-note-served-by-writer-i-010ad9afeb4bf9838.png) | `testing 1` read through the same instance that wrote it |
+| [redeploy-06-note-served-by-other-app-i-0548fdcf933923818.png](redeploy-06-note-served-by-other-app-i-0548fdcf933923818.png) | The same note read through the other app instance |
+
+Before the first destroy, the database was backed up as a private AMI covering
+its root and data volumes, with a separate snapshot of each volume as well.
+Those four completed snapshots and three historical snapshots were retained.
+The original four notes were also saved in a private SQL dump; a restore into an
+isolated scratch schema matched the original schema, count, and ordered row
+hashes. Before the final destroy, Nginx was stopped and all six notes from the
+rebuilt application were exported to a separate private SQL dump, with count and
+hash checks. The six-note dump has not had a restore rehearsal; AMI boot recovery
+has not been rehearsed either.
+
+After the final destroy, the root Terraform state contained no managed resources,
+and all 21 cleanup checks passed. Codex and Claude independently verified that
+the application instances, volumes, networking, load balancer, scaling resources,
+SSM parameter, and runtime IAM resources were gone. The recovery AMI, seven
+snapshots, and seven separate bootstrap resources remained intentionally retained;
+unrelated account resources were left intact. Backups and raw operational records
+remain private outside this repository.
+
 ## AI-assisted development sessions
 
 [Edited Codex and Claude transcripts](sessions/index.html) record the technical
@@ -98,4 +150,8 @@ private and are not included in Git. This archive is separate from `NOTES.md`.
 
 ## Still to capture
 
-- `terraform destroy` and the empty account afterwards.
+The destroy and redeploy operations are complete. The remaining screenshots are:
+
+- The successful final-destroy Actions summary, including the 62-destroyed result.
+- Post-destroy AWS console views showing no live application resources, with the
+  retained recovery AMI, snapshots, and bootstrap resources accounted for.
