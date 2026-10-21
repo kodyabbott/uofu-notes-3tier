@@ -32,4 +32,9 @@
 - Servers still allow outbound 80/443 for packages/APIs, and bastion SSH egress covers the whole VPC. These rules need narrowing.
 - Password rotation needs coordinated DB/app updates, can interrupt access, and hasn't been fully tested.
 
+## Diagram 
+![request flow](diagram/uofu-notes-aws-architecture-01-request-flow.png)
+![access & operations](diagram/uofu-notes-aws-architecture-02-access-and-operations.png)
+[source](diagram/uofu-notes-aws-architecture-source.json)
+
 More detail: [architecture](docs/architecture.md), [next steps](docs/roadmap.md).
