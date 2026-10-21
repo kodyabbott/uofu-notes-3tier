@@ -34,7 +34,7 @@ IDs are stable so that [Dependencies](#dependencies) and
 | SEC-5 | P1 | Define a patch cadence: roll the pinned AMI forward on a schedule through an instance refresh and a planned DB replacement, and confirm unattended-upgrades behavior on the 26.04 image. | Pinning `ami_id` prevents surprise replacements and leaves servers on the pinned image until someone changes it ([operations](operations.md#access-and-state)). |
 | SEC-6 | P2 | Restrict the database account and listener: grant `notes_app` from the app subnet CIDRs instead of `%`, and bind MariaDB to its private address. | `'notes_app'@'%'` and `bind-address=0.0.0.0`; only the security group limits access ([DB bootstrap](../templates/db-bootstrap.sh.tftpl)). |
 | SEC-7 | P2 | Encrypt the load balancer hops: an HTTPS listener on the internal ALB and HTTPS from the ALB to Apache. Database TLS is APP-2. | HTTP from Nginx to the ALB and from the ALB to Apache ([app.tf](../app.tf)). |
-| SEC-8 | P2 | Remove general internet egress from the private tiers: SSM interface endpoints for the password read and a golden AMI (IAC-3) so boot does not need apt, then drop the `0.0.0.0/0` 80/443 rules from the database. | App and DB egress allow 80/443 to the internet for packages and SSM ([security.tf](../security.tf)). |
+| SEC-8 | P2 | Add an SSM interface VPC endpoint (powered by PrivateLink), `com.amazonaws.us-east-1.ssm`, with private DNS and an interface in each app AZ. Allow endpoint HTTPS only from app/DB security groups; restrict its policy to the required parameter read and retain instance-role restrictions. This removes NAT dependence for password retrieval. Package downloads still need outbound access until a golden AMI (IAC-3) or controlled package source replaces them; only then remove general 80/443 egress after checking remaining dependencies. | No VPC endpoints; app/DB read Parameter Store through NAT and allow internet 80/443 for packages and SSM ([security.tf](../security.tf), [network.tf](../network.tf)). |
 | SEC-9 | P2 | Automate password rotation in place: update the MariaDB user, then replace `config.ini` atomically (write and rename) on each app server through SSM Run Command, validating each step with a rollback path. `db.php` reads the file on every request, so no restart is needed. An alternating two-account scheme shortens the interruption only with that staging and validation. Run Command needs a registered SSM agent (verify on the 26.04 AMI) and the managed-instance permissions in `AmazonSSMManagedInstanceCore`, which widens the runtime roles and should be reviewed with SEC-3. | The runtime roles can only read the one parameter ([iam.tf](../iam.tf)). Manual rotation needs a DB replacement and an app instance refresh, and can interrupt service ([secrets.tf](../secrets.tf), [operations](operations.md#password-rotation)). |
 | SEC-10 | P2 | Use customer-managed KMS keys for EBS, the SSM parameter, and the state bucket. Add a TLS-only bucket policy, access logging, and a lifecycle rule for noncurrent state versions. | EBS and SSM use AWS managed keys; the state bucket uses SSE-S3 (`AES256`) ([bootstrap/main.tf](../bootstrap/main.tf)). |
 | SEC-11 | P2 | Harden Nginx: `server_tokens off`, security headers, request rate limiting, a request body limit, and `X-Forwarded-Proto` after SEC-2. | The server block only proxies and sets `Host` and `X-Forwarded-For` ([Nginx template](../templates/nginx-notes.conf.tftpl)). |
@@ -188,8 +188,11 @@ P2 checks:
 
 - CI fails a pull request on lint, policy, or shellcheck findings, and every
   action is pinned to a SHA.
-- The database security group has no internet egress rule, and a fresh boot still
-  succeeds.
+- SSM resolves to endpoint private addresses, and app/DB roles can retrieve the
+  required parameter without NAT access, without printing its value. Endpoint
+  policy tests reject unrelated parameter reads.
+- After package dependencies are removed, the database security group has no
+  internet egress rule, and a fresh boot still succeeds.
 - A password rotation completed with no instance replacement and no failed health
   checks.
 - A staging account runs restore drills and load tests apart from production.
@@ -199,8 +202,11 @@ P3 items start from stage 1 measurements, not from a date.
 
 ## Dependencies
 
-- IAC-3 comes before SEC-8 and stage 2 of the scaling plan.
-- SEC-8's interface endpoints come before ARCH-4 can run without the NAT gateway.
+- SEC-8's SSM endpoint can precede IAC-3; removing package internet access waits
+  for IAC-3 or a controlled package source. IAC-3 also precedes scaling stage 2.
+- SEC-8 covers Parameter Store. SEC-9/ARCH-4 additionally need `ssmmessages`
+  connectivity for Run Command/Session Manager; review agent, logging, and other
+  feature dependencies before claiming those workflows work without NAT.
 - SSM agent registration and managed-instance permissions come before SEC-9 and
   ARCH-4.
 - IAC-1 comes before REL-2, stage 1, and the module boundaries in IAC-5.
@@ -212,6 +218,8 @@ P3 items start from stage 1 measurements, not from a date.
 - AI-3 comes before AI-4 becomes a standing regression check.
 
 ## References
+
+- [AWS Systems Manager interface VPC endpoints (PrivateLink)](https://docs.aws.amazon.com/systems-manager/latest/userguide/setup-create-vpc.html)
 
 - [Terraform module guidance](https://developer.hashicorp.com/terraform/language/modules/develop)
   and [S3 backend locking](https://developer.hashicorp.com/terraform/language/backend/s3)
